@@ -15,6 +15,8 @@ const PublicBooking = lazy(() =>
 )
 const Account = lazy(() => import('../account/bookings').then((module) => ({ default: module.Account })))
 
+const container = 'mx-auto max-w-[1580px] px-4 sm:px-8'
+
 export function App() {
   const { session, isLoading, error, logout } = useSession()
   const location = useLocation()
@@ -31,7 +33,7 @@ export function App() {
   return (
     <>
       <header className="bg-[#171b36] text-white">
-        <div className="mx-auto flex h-17 max-w-[1500px] items-center justify-between px-4 sm:px-8">
+        <div className={container + ' flex h-17 items-center justify-between'}>
           <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
             <span className="rounded-xl bg-indigo-500 p-1.5 text-white">
               <IconSunHigh size={23} />
@@ -87,7 +89,7 @@ export function App() {
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-[1580px] px-4 py-5 sm:px-8 sm:py-6">
+      <main className={container + ' py-5 sm:py-6'}>
         {isLoading ? (
           <ScreenSkeleton page={page} />
         ) : (

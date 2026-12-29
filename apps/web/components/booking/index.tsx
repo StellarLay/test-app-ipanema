@@ -6,6 +6,7 @@ import { dayLabel, formatPhone } from '../../libs/format'
 import { Login } from '../../pages/auth/ui/login'
 import { useBookingForm } from './hooks/useBookingForm'
 import { PriceBreakdown } from './ui/price-breakdown'
+import { BookingOptions } from './ui/booking-options'
 import type { BookingFormProps } from './types'
 
 export function BookingDrawer(props: BookingFormProps) {
@@ -29,7 +30,13 @@ export function BookingDrawer(props: BookingFormProps) {
         {calendarError && <Alert color="red">{calendarError.message}</Alert>}
         <Select
           label="Зал"
-          data={initial.halls.map((item) => ({ label: item.name, value: item.id }))}
+          data={initial.halls.map((item) => ({
+            label:
+              initial.locations.length > 1
+                ? item.name + ' · ' + initial.locations.find((place) => place.id === item.locationId)?.name
+                : item.name,
+            value: item.id,
+          }))}
           searchable
           nothingFoundMessage="Зал не найден"
           disabled={!calendar}
@@ -62,6 +69,7 @@ export function BookingDrawer(props: BookingFormProps) {
                 onChange={(value) => form.changeEnd(Number(value))}
               />
             </div>
+            {!booking && <BookingOptions form={form} isAdmin={isAdmin} />}
             {price ? (
               <PriceBreakdown price={price} duration={slot.end - slot.start} />
             ) : (
@@ -92,8 +100,17 @@ export function BookingDrawer(props: BookingFormProps) {
                 Клиент · {formatPhone(booking?.phone ?? session.phone)}
               </p>
             )}
-            <Button size="md" type="submit" disabled={!price} loading={form.isSubmitting}>
-              {booking ? 'Сохранить перенос' : 'Подтвердить бронь'}
+            <Button
+              size="md"
+              type="submit"
+              disabled={!price || form.discount.loading}
+              loading={form.isSubmitting}
+            >
+              {booking
+                ? 'Сохранить перенос'
+                : form.occurrences > 1
+                  ? 'Забронировать серию'
+                  : 'Подтвердить бронь'}
             </Button>
           </form>
         ) : (

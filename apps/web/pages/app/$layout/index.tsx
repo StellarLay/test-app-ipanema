@@ -8,11 +8,15 @@ import {
   IconLink,
   IconPlug,
   IconPlus,
+  IconChartBar,
+  IconSettings,
 } from '@tabler/icons-react'
 import { useWorkspace } from './hooks/useWorkspace'
 import { Schedule } from '../calendar'
 import { Halls } from '../halls'
 import { Events } from '../integrations'
+import { RentalSettings } from '../settings'
+import { Analytics } from '../analytics'
 
 export function Workspace() {
   const {
@@ -51,7 +55,7 @@ export function Workspace() {
           onChange={changeTab}
           className="order-last w-full sm:order-none sm:w-auto"
         >
-          <Tabs.List className="gap-1 max-sm:flex-nowrap max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs">
+          <Tabs.List className="gap-1 max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs">
             <Tabs.Tab value="calendar" leftSection={<IconCalendar size={17} />}>
               Календарь
             </Tabs.Tab>
@@ -60,6 +64,12 @@ export function Workspace() {
             </Tabs.Tab>
             <Tabs.Tab value="events" leftSection={<IconPlug size={17} />}>
               Интеграции
+            </Tabs.Tab>
+            <Tabs.Tab value="analytics" leftSection={<IconChartBar size={17} />}>
+              Аналитика
+            </Tabs.Tab>
+            <Tabs.Tab value="settings" leftSection={<IconSettings size={17} />}>
+              Настройки
             </Tabs.Tab>
           </Tabs.List>
         </Tabs>
@@ -99,6 +109,8 @@ export function Workspace() {
           {tab === 'calendar' && <Schedule calendar={data} day={day} onDay={changeDay} refresh={refresh} />}
           {tab === 'halls' && <Halls calendar={data} refresh={refresh} />}
           {tab === 'events' && <Events companyId={data.company.id} refresh={refresh} />}
+          {tab === 'settings' && <RentalSettings calendar={data} refresh={refresh} />}
+          {tab === 'analytics' && <Analytics calendar={data} />}
         </>
       )}
     </>

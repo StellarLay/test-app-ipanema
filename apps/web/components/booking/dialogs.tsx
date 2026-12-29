@@ -20,6 +20,14 @@ export function BookingDialogs({
       <Details
         booking={booking}
         onClose={close}
+        onPayment={
+          isAdmin
+            ? (updated) => {
+                setDialog({ kind: 'details', booking: updated })
+                onRefresh()
+              }
+            : undefined
+        }
         onCancel={() => {
           close()
           onRefresh()

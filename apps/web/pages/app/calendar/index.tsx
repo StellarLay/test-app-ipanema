@@ -13,6 +13,9 @@ export function Schedule(props: ScheduleProps) {
   const { calendar, day, onDay, refresh } = props
   const {
     halls,
+    locationHalls,
+    locationId,
+    setLocation,
     filter,
     setFilter,
     notice,
@@ -79,6 +82,16 @@ export function Schedule(props: ScheduleProps) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <DayPicker day={day} onChange={onDay} />
+          {calendar.locations.length > 1 && (
+            <Select
+              placeholder="Все локации"
+              clearable
+              value={locationId}
+              className="w-40"
+              onChange={setLocation}
+              data={calendar.locations.map((item) => ({ label: item.name, value: item.id }))}
+            />
+          )}
           <Select
             placeholder="Все залы"
             clearable
@@ -87,7 +100,7 @@ export function Schedule(props: ScheduleProps) {
             onChange={setFilter}
             leftSection={<IconSearch size={16} />}
             nothingFoundMessage="Зал не найден"
-            data={calendar.halls.map((hall) => ({ label: hall.name, value: hall.id }))}
+            data={locationHalls.map((hall) => ({ label: hall.name, value: hall.id }))}
             className="w-36 sm:w-44"
           />
           <Button leftSection={<IconPlus size={18} />} disabled={!halls.length} onClick={createBooking}>
@@ -185,6 +198,7 @@ export function Schedule(props: ScheduleProps) {
                         {time(item.start)}–{time(item.end)}
                       </b>
                       <span className="block truncate">
+                        {item.payment === 'paid' ? '✓ ' : ''}
                         {item.end - item.start < 90 ? money(item.total) : formatPhone(item.phone)}
                       </span>
                     </>

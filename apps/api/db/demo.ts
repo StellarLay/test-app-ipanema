@@ -54,6 +54,7 @@ async function addBooking(
       companyId: hall.companyId,
       hallId: hall.id,
       clientId: user.id,
+      payment: status === 'confirmed' ? 'paid' : 'unpaid',
       startsAt: new Date(origin + start * 60000),
       endsAt: new Date(origin + end * 60000),
       ...price,

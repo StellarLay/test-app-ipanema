@@ -43,6 +43,9 @@ export function Halls({ calendar, refresh }: HallsProps) {
             <p className="text-sm">
               {money(hall.price * 100)}/ч · {hall.rates.length} доп. тарифов
             </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {calendar.locations.find((item) => item.id === hall.locationId)?.name}
+            </p>
             <div className="mt-3 flex flex-wrap gap-1">
               {hall.hours
                 .slice()
@@ -61,7 +64,13 @@ export function Halls({ calendar, refresh }: HallsProps) {
         ))}
       </div>
       {editing !== undefined && (
-        <Editor hall={editing ?? undefined} companyId={calendar.company.id} onClose={close} onSave={saved} />
+        <Editor
+          hall={editing ?? undefined}
+          locations={calendar.locations}
+          companyId={calendar.company.id}
+          onClose={close}
+          onSave={saved}
+        />
       )}
     </>
   )

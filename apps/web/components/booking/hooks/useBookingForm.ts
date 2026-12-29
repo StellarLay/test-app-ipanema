@@ -9,6 +9,7 @@ import { companyCalendarKey } from '../../../libs/calendar'
 import { availableEnds } from '../availability'
 import { createBooking, moveBooking } from '../api'
 import type { BookingFormProps } from '../types'
+import { useDiscount } from './useDiscount'
 
 const minutes = Array.from({ length: 48 }, (_, index) => index * 30)
 const options = (values: number[]) => values.map((value) => ({ value: String(value), label: time(value) }))
@@ -25,6 +26,8 @@ export function useBookingForm({
 }: BookingFormProps) {
   const { session } = useSession()
   const [day, setDay] = useState(initialDay)
+  const [occurrences, setOccurrences] = useState(1)
+  const discount = useDiscount(initial.company.id)
   const [interval, setSelection] = useState(selection)
   const [error, setError] = useState('')
   const [requestKey, setRequestKey] = useState({ payload: '', id: '' })
@@ -40,7 +43,8 @@ export function useBookingForm({
   const starts = minutes.filter(
     (start) => calendar && availableEnds(calendar, { ...slot, start }, booking?.id).length,
   )
-  const price = hall && ends.includes(slot.end) ? quote(hall, slot) : undefined
+  const applied = booking?.discount ?? discount.discount
+  const price = hall && ends.includes(slot.end) ? quote(hall, slot, applied) : undefined
   const needsPhone = isAdmin && !booking
   const {
     control,
@@ -70,7 +74,14 @@ export function useBookingForm({
   const submit = handleSubmit(async ({ clientPhone }) => {
     if (!price) return
     try {
-      const input = { slot, total: price.total, clientPhone }
+      const input = {
+        slot,
+        total: price.total,
+        clientPhone,
+        occurrences,
+        promoCode: applied?.code,
+        discountPercent: applied?.code ? undefined : applied?.percent,
+      }
       const payload = JSON.stringify(input)
       const key = requestKey.payload === payload ? requestKey : { payload, id: crypto.randomUUID() }
       setRequestKey(key)
@@ -93,6 +104,9 @@ export function useBookingForm({
     calendarError,
     error,
     price,
+    discount,
+    occurrences,
+    setOccurrences,
     needsPhone,
     control,
     errors,

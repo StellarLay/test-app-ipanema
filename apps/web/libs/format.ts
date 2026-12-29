@@ -2,6 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { ru } from 'date-fns/locale'
 
 export const money = (kopecks: number) => (kopecks / 100).toLocaleString('ru-RU') + ' ₽'
+export const visitsLabel = (count: number) => count + (count >= 2 && count <= 4 ? ' встречи' : ' встреч')
 export const durationLabel = (minutes: number) => {
   const hours = Math.floor(minutes / 60)
   return [hours && hours + ' ч', minutes % 60 && (minutes % 60) + ' мин'].filter(Boolean).join(' ')

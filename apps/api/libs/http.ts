@@ -28,6 +28,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (error instanceof ZodError) return reply.code(400).send({ message: error.issues[0].message })
     if (error instanceof HttpException) return reply.code(error.getStatus()).send({ message: error.message })
     const cause = error instanceof Error ? error.cause : undefined
+    if (cause && typeof cause === 'object' && 'code' in cause && cause.code === '23505') {
+      return reply.code(409).send({ message: 'Запись с таким названием или кодом уже существует' })
+    }
     if (cause && typeof cause === 'object' && 'code' in cause && cause.code === '23P01') {
       return reply.code(409).send({ message: 'Это время уже занято' })
     }

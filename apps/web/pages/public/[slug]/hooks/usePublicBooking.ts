@@ -19,9 +19,12 @@ export function usePublicBooking() {
   const { data, error, mutate } = useSWR<Calendar>(publicCalendarKey(slug, day))
   const [duration, setDuration] = useState('60')
   const [hallId, setHallId] = useState<string>()
+  const [locationId, setLocationId] = useState<string | null>(null)
   const [success, setSuccess] = useState<Booking>()
   const { create } = useBookingActions()
-  const hall = data?.halls.find((item) => item.id === hallId) ?? data?.halls[0]
+  const halls = data?.halls.filter((item) => !locationId || item.locationId === locationId) ?? []
+  const hall = halls.find((item) => item.id === hallId) ?? halls[0]
+  const location = data?.locations.find((item) => item.id === hall?.locationId)
   const work = hall?.hours.find((item) => item.day === weekday(day))
   const slots = []
   if (work && data && hall) {
@@ -39,6 +42,10 @@ export function usePublicBooking() {
     duration,
     durations,
     hall,
+    halls,
+    location,
+    locationId,
+    setLocationId,
     work,
     slots,
     success,

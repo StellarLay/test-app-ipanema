@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { and, eq, gte, lt, ne, sql, desc } from 'drizzle-orm'
 import type { Booking, BookingEvent, Slot } from '@ipanema/contracts'
 import { Database, type Transaction } from '../../db/database.module.js'
-import { bookings, companies, halls, outbox, users } from '../../db/schema.js'
+import { bookings, companies, halls, locations, outbox, users } from '../../db/schema.js'
 import { requireRow } from '../../libs/http.js'
 
 /** Даты в API относятся к Москве. В PostgreSQL хранятся абсолютные моменты времени. */
@@ -29,6 +29,7 @@ function details(db: Database['db'] | Transaction) {
       companyName: companies.name,
       hallId: bookings.hallId,
       settings: halls.settings,
+      locationName: locations.name,
       phone: users.phone,
       startsAt: bookings.startsAt,
       endsAt: bookings.endsAt,
@@ -36,10 +37,15 @@ function details(db: Database['db'] | Transaction) {
       version: bookings.version,
       total: bookings.total,
       parts: bookings.parts,
+      discount: bookings.discount,
+      payment: bookings.payment,
+      seriesId: bookings.seriesId,
+      seriesSize: bookings.seriesSize,
     })
     .from(bookings)
     .innerJoin(companies, eq(companies.id, bookings.companyId))
     .innerJoin(halls, eq(halls.id, bookings.hallId))
+    .innerJoin(locations, eq(locations.id, halls.locationId))
     .innerJoin(users, eq(users.id, bookings.clientId))
 }
 
@@ -89,10 +95,14 @@ export class BookingRepository {
     return rows.map((row) => ({ id: row.id, ...toSlot(row) }))
   }
 
+  async details(tx: Transaction, bookingId: string) {
+    const [row] = await details(tx).where(eq(bookings.id, bookingId))
+    return toBooking(requireRow(row))
+  }
+
   /** Снимок и событие сохраняются в транзакции изменения брони. Доставка начнётся после commit. */
   async publish(tx: Transaction, bookingId: string, type: BookingEvent['type']) {
-    const [row] = await details(tx).where(eq(bookings.id, bookingId))
-    const booking = toBooking(requireRow(row))
+    const booking = await this.details(tx, bookingId)
     await tx.insert(outbox).values({ payload: { type, booking } })
     return booking
   }

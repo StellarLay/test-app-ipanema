@@ -9,8 +9,21 @@ INSERT INTO memberships
 SELECT u.id, c.id FROM users u CROSS JOIN companies c
 WHERE u.phone = '+79000000001' AND c.slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
 ON CONFLICT DO NOTHING;
-INSERT INTO halls (id, company_id, settings)
-SELECT ('20000000-0000-4000-8000-' || right(c.id::text, 1) || lpad(n::text, 11, '0'))::uuid, c.id, jsonb_build_object(
+INSERT INTO locations (id, company_id, name, address)
+SELECT ('30000000-0000-4000-8000-00000000000' || right(c.id::text, 1))::uuid, c.id,
+       'Центр', 'Невский проспект, 10'
+FROM companies c WHERE c.slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
+ON CONFLICT DO NOTHING;
+INSERT INTO locations (id, company_id, name, address) VALUES
+  ('30000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001', 'Петроградская', 'Большой проспект П. С., 20')
+ON CONFLICT DO NOTHING;
+INSERT INTO promos (company_id, code, percent) VALUES
+  ('00000000-0000-4000-8000-000000000001', 'DANCE10', 10),
+  ('00000000-0000-4000-8000-000000000002', 'WELCOME15', 15)
+ON CONFLICT DO NOTHING;
+INSERT INTO halls (id, company_id, location_id, settings)
+SELECT ('20000000-0000-4000-8000-' || right(c.id::text, 1) || lpad(n::text, 11, '0'))::uuid, c.id,
+  ('30000000-0000-4000-8000-00000000000' || CASE WHEN n > 3 THEN '3' ELSE right(c.id::text, 1) END)::uuid, jsonb_build_object(
   'name', CASE n WHEN 1 THEN 'Большой зал' WHEN 2 THEN 'Зеркальный' WHEN 3 THEN 'Солнечный'
     WHEN 4 THEN 'Балетный' WHEN 5 THEN 'Лофт' WHEN 6 THEN 'Панорамный'
     ELSE 'Зал ' || lpad(n::text, 2, '0') END,

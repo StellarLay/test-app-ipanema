@@ -22,6 +22,7 @@ export type DetailsProps = {
   onClose: () => void
   onCancel: () => void
   onMove?: () => void
+  onPayment?: (booking: Booking) => void
 }
 
 export type BookingDialogsProps = {

@@ -8,16 +8,20 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common'
-import { bookingInput, id } from '@ipanema/contracts'
+import { bookingInput, id, payment } from '@ipanema/contracts'
 import { z } from 'zod'
 import { parse } from '../../libs/http.js'
 import { CompanyGuard, SessionGuard, UserId } from '../auth/auth.guard.js'
 import { BookingRepository } from './booking.repository.js'
 import { BookingService } from './booking.service.js'
 
-const moveInput = bookingInput.extend({ version: z.number().int().positive() })
+const moveInput = bookingInput
+  .pick({ slot: true, total: true })
+  .extend({ version: z.number().int().positive() })
+const paymentInput = z.object({ payment, version: z.number().int().positive() })
 
 @Controller()
 @UseGuards(SessionGuard)
@@ -53,12 +57,23 @@ export class BookingController {
     return this.service.move(companyId, bookingId, input)
   }
 
+  @Patch('companies/:companyId/bookings/:bookingId/payment')
+  @UseGuards(CompanyGuard)
+  changePayment(
+    @Param('companyId', parse(id)) companyId: string,
+    @Param('bookingId', parse(id)) bookingId: string,
+    @Body(parse(paymentInput)) input: z.infer<typeof paymentInput>,
+  ) {
+    return this.service.changePayment(companyId, bookingId, input.payment, input.version)
+  }
+
   @Delete('companies/:companyId/bookings/:bookingId')
   cancel(
     @UserId() userId: string,
     @Param('companyId', parse(id)) companyId: string,
     @Param('bookingId', parse(id)) bookingId: string,
+    @Query('series') series?: string,
   ) {
-    return this.service.cancel(userId, companyId, bookingId)
+    return this.service.cancel(userId, companyId, bookingId, series === 'true')
   }
 }

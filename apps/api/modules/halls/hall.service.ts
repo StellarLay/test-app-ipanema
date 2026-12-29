@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common'
+import { Injectable, BadRequestException } from '@nestjs/common'
 import { and, eq, sql } from 'drizzle-orm'
 import type { Calendar, HallInput } from '@ipanema/contracts'
 import { Database } from '../../db/database.module.js'
-import { companies, halls, memberships } from '../../db/schema.js'
+import { companies, halls, memberships, locations } from '../../db/schema.js'
 import { requireRow } from '../../libs/http.js'
 import { BookingRepository } from '../bookings/booking.repository.js'
 
@@ -18,22 +18,41 @@ export class HallService {
     return this.database.db.transaction(async (tx) => {
       const [company] = await tx.insert(companies).values({ name }).returning()
       await tx.insert(memberships).values({ companyId: company.id, userId })
+      await tx.insert(locations).values({ companyId: company.id, name: 'Основная площадка' })
       return company
     })
   }
 
-  async create(companyId: string, settings: HallInput) {
-    const [hall] = await this.database.db.insert(halls).values({ companyId, settings }).returning()
-    return { ...settings, id: hall.id }
+  private async resolveLocation(companyId: string, locationId?: string) {
+    const [location] = await this.database.db
+      .select()
+      .from(locations)
+      .where(and(eq(locations.companyId, companyId), locationId ? eq(locations.id, locationId) : undefined))
+      .orderBy(locations.name)
+      .limit(1)
+    if (!location) throw new BadRequestException('Выберите локацию этой компании')
+    return location.id
   }
 
-  async update(companyId: string, hallId: string, settings: HallInput) {
+  async create(companyId: string, input: HallInput) {
+    const { locationId, ...settings } = input
+    const target = await this.resolveLocation(companyId, locationId)
+    const [hall] = await this.database.db
+      .insert(halls)
+      .values({ companyId, settings, locationId: target })
+      .returning()
+    return { ...settings, id: hall.id, locationId: target }
+  }
+
+  async update(companyId: string, hallId: string, input: HallInput) {
+    const { locationId, ...settings } = input
+    const target = locationId ? await this.resolveLocation(companyId, locationId) : undefined
     const [hall] = await this.database.db
       .update(halls)
-      .set({ settings })
+      .set({ settings, locationId: target })
       .where(and(eq(halls.companyId, companyId), eq(halls.id, hallId)))
       .returning()
-    return { ...settings, id: requireRow(hall).id }
+    return { ...settings, id: requireRow(hall).id, locationId: hall.locationId }
   }
 
   /** Публичная ссылка даёт доступ только к расписанию и занятости. */
@@ -48,13 +67,18 @@ export class HallService {
       .from(halls)
       .where(eq(halls.companyId, company.id))
       .orderBy(sql`${halls.settings}->>'name'`)
-    const list = rows.map((row) => ({ ...row.settings, id: row.id }))
+    const places = await this.database.db
+      .select()
+      .from(locations)
+      .where(eq(locations.companyId, company.id))
+      .orderBy(locations.name)
+    const list = rows.map((row) => ({ ...row.settings, id: row.id, locationId: row.locationId }))
     if (!isAdmin) {
       const busy = await this.bookings.busySlots(company.id, day)
-      return { company, halls: list, busy, bookings: [] }
+      return { company, locations: places, halls: list, busy, bookings: [] }
     }
     const bookings = await this.bookings.forCompany(company.id, day)
     const busy = bookings.map(({ id, hallId, date, start, end }) => ({ id, hallId, date, start, end }))
-    return { company, halls: list, busy, bookings }
+    return { company, locations: places, halls: list, busy, bookings }
   }
 }

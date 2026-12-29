@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { time } from '@ipanema/contracts'
 import { BookingDialogs } from '../../../components/booking/dialogs'
 import { DayPicker, WeekStrip } from '../../../components/day-picker'
-import { dayLabel } from '../../../libs/format'
+import { dayLabel, visitsLabel } from '../../../libs/format'
 import { usePublicBooking } from './hooks/usePublicBooking'
 
 export function PublicBooking() {
@@ -16,6 +16,10 @@ export function PublicBooking() {
     duration,
     durations,
     hall,
+    halls,
+    location,
+    locationId,
+    setLocationId,
     work,
     slots,
     success,
@@ -36,21 +40,34 @@ export function PublicBooking() {
       </div>
       {success && (
         <Alert className="mb-4" withCloseButton onClose={() => setSuccess(undefined)}>
-          Бронь создана · {success.hallName}, {dayLabel(success.date)}, {time(success.start)}–
-          {time(success.end)}.
+          {success.seriesId && success.seriesSize
+            ? 'Серия создана · ' + visitsLabel(success.seriesSize) + ' · '
+            : 'Бронь создана · '}
+          {success.hallName}, {dayLabel(success.date)}, {time(success.start)}–{time(success.end)}.
           <Link to="/account" className="ml-2 font-bold underline">
             Мои бронирования
           </Link>
         </Alert>
       )}
+      {data.locations.length > 1 && (
+        <Select
+          aria-label="Локация"
+          placeholder="Все локации"
+          clearable
+          value={locationId}
+          onChange={setLocationId}
+          className="mb-4 max-w-xs"
+          data={data.locations.map((item) => ({ label: item.name, value: item.id }))}
+        />
+      )}
       {!hall ? (
-        <Alert>Залы пока не добавлены</Alert>
+        <Alert>{locationId ? 'В этой локации пока нет залов' : 'Залы пока не добавлены'}</Alert>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-[260px_minmax(0,1fr)]">
           <aside className="hidden self-start rounded-2xl border border-slate-200 bg-white p-3 md:block">
             <h2 className="px-3 py-2 text-sm font-bold">Залы</h2>
             <div className="max-h-[55vh] overflow-auto">
-              {data.halls.map((item) => (
+              {halls.map((item) => (
                 <button
                   key={item.id}
                   aria-pressed={hall.id === item.id}
@@ -73,9 +90,14 @@ export function PublicBooking() {
               searchable
               value={hall.id}
               allowDeselect={false}
-              data={data.halls.map((item) => ({ label: item.name, value: item.id }))}
+              data={halls.map((item) => ({ label: item.name, value: item.id }))}
               onChange={(value) => setHallId(value ?? undefined)}
             />
+            {location && (
+              <p className="mb-3 text-sm text-slate-500">
+                {location.name} {location.address && '· ' + location.address}
+              </p>
+            )}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 className="hidden text-xl font-extrabold md:block">{hall.name}</h2>
               <DayPicker day={day} publicView onChange={onDay} />

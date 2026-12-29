@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { weekday, type Booking } from '@ipanema/contracts'
 import { useBookingActions } from '../../../../components/booking/hooks/useBookingActions'
-import { isPast, now, today } from '../../../../libs/format'
+import { isPast, now, today, visitsLabel } from '../../../../libs/format'
 import type { ScheduleProps } from '../types'
 
 /** Дата и фильтр живут в URL. Сетка и занятость вычисляются из одного ответа календаря. */
@@ -12,6 +12,7 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
   const [notice, setNotice] = useState('')
   const [minute, setMinute] = useState(now)
   const [showPending, setShowPending] = useState(false)
+  const locationId = params.get('location')
   const filter = params.get('hall')
   const currentMinute = day === today() ? minute : -1
 
@@ -20,11 +21,13 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
     return () => clearInterval(timer)
   }, [])
 
-  const visibleBookings = calendar.bookings.filter((item) => !filter || item.hallId === filter)
-  const activeHalls = new Set(visibleBookings.map((item) => item.hallId))
-  const halls = calendar.halls
+  const locationHalls = calendar.halls.filter((hall) => !locationId || hall.locationId === locationId)
+  const activeHalls = new Set(calendar.bookings.map((item) => item.hallId))
+  const halls = locationHalls
     .filter((hall) => !filter || hall.id === filter)
     .sort((a, b) => Number(activeHalls.has(b.id)) - Number(activeHalls.has(a.id)))
+  const hallIds = new Set(halls.map((hall) => hall.id))
+  const visibleBookings = calendar.bookings.filter((item) => hallIds.has(item.hallId))
   const hours = halls.flatMap((hall) => hall.hours.filter((item) => item.day === weekday(day)))
   const start =
     Math.floor(
@@ -61,13 +64,27 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
     setParams(next, { replace: true })
   }
 
+  function setLocation(value: string | null) {
+    const next = new URLSearchParams(params)
+    next.delete('hall')
+    if (value) next.set('location', value)
+    else next.delete('location')
+    setParams(next, { replace: true })
+  }
+
   function onSaved(booking: Booking, moved: boolean) {
     if (booking.date !== day) onDay(booking.date)
-    setNotice(moved ? 'Бронь перенесена' : 'Бронь создана')
+    if (moved) setNotice('Бронь перенесена')
+    else if (booking.seriesId && booking.seriesSize)
+      setNotice('Серия создана · ' + visitsLabel(booking.seriesSize))
+    else setNotice('Бронь создана')
   }
 
   return {
     halls,
+    locationHalls,
+    locationId,
+    setLocation,
     filter,
     setFilter,
     notice,

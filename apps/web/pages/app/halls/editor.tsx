@@ -56,6 +56,18 @@ export function Editor(props: EditorProps) {
         />
         <Controller
           control={control}
+          name="locationId"
+          render={({ field }) => (
+            <Select
+              label="Локация"
+              data={props.locations.map((item) => ({ value: item.id, label: item.name }))}
+              allowDeselect={false}
+              {...field}
+            />
+          )}
+        />
+        <Controller
+          control={control}
           name="price"
           render={({ field }) => (
             <NumberInput

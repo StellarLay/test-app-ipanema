@@ -1,6 +1,6 @@
-import { Alert, Badge, Button, Modal } from '@mantine/core'
-import { time, type Booking } from '@ipanema/contracts'
-import { dayLabel, durationLabel, formatPhone } from '../../libs/format'
+import { Alert, Badge, Button, Checkbox, Modal, Select } from '@mantine/core'
+import { paymentLabels, time, type Booking, type Payment } from '@ipanema/contracts'
+import { dayLabel, durationLabel, formatPhone, visitsLabel } from '../../libs/format'
 import { IconCalendarEvent, IconClock, IconPhone } from '@tabler/icons-react'
 import { useBookingDetails } from './hooks/useBookingDetails'
 import { PriceBreakdown } from './ui/price-breakdown'
@@ -20,13 +20,17 @@ export function Status({ booking }: { booking: Booking }) {
 
 export function Details(props: DetailsProps) {
   const { booking, onClose, onMove } = props
-  const { confirm, setConfirm, error, loading, canEdit, cancel } = useBookingDetails(props)
+  const { confirm, setConfirm, error, loading, canEdit, cancel, series, setSeries, updatePayment } =
+    useBookingDetails(props)
+  const payment = booking.payment ?? 'unpaid'
   return (
     <Modal opened onClose={onClose} centered title="Детали бронирования">
       <div className="grid gap-4">
         <Status booking={booking} />
         <div>
-          <p className="text-sm text-slate-500">{booking.companyName}</p>
+          <p className="text-sm text-slate-500">
+            {booking.companyName} · {booking.locationName}
+          </p>
           <h2 className="text-2xl font-extrabold tracking-tight">{booking.hallName}</h2>
         </div>
         <div className="grid gap-2 text-sm font-medium">
@@ -46,11 +50,40 @@ export function Details(props: DetailsProps) {
           )}
         </div>
         <PriceBreakdown price={booking} />
+        {booking.seriesId && booking.seriesSize && (
+          <p className="text-sm font-semibold">Серия · {visitsLabel(booking.seriesSize)}</p>
+        )}
+        {props.onPayment ? (
+          <Select
+            label="Статус оплаты"
+            value={payment}
+            allowDeselect={false}
+            disabled={loading || confirm}
+            data={Object.entries(paymentLabels).map(([value, label]) => ({
+              label,
+              value,
+              disabled:
+                (value === 'refunded' && payment !== 'paid' && payment !== 'refunded') ||
+                (value === 'paid' && booking.status === 'cancelled'),
+            }))}
+            onChange={(value) => value && updatePayment(value as Payment)}
+          />
+        ) : (
+          <p className="text-sm font-semibold">{paymentLabels[payment]}</p>
+        )}
         {error && <Alert color="red">{error}</Alert>}
         {canEdit &&
           (confirm ? (
             <div className="grid gap-3">
               <p className="text-sm">Отменить бронь? Это время снова станет доступно для записи.</p>
+              {booking.seriesId && (
+                <Checkbox
+                  label="Отменить все будущие встречи серии"
+                  checked={series}
+                  onChange={(event) => setSeries(event.currentTarget.checked)}
+                />
+              )}
+              {payment === 'paid' && <Alert color="orange">Возврат оплаты отмечается отдельно.</Alert>}
               <div className="flex flex-wrap gap-2">
                 <Button disabled={loading} variant="default" onClick={() => setConfirm(false)}>
                   Назад

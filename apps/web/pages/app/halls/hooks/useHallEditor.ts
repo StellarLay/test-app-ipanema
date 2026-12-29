@@ -6,7 +6,7 @@ import type { EditorProps } from '../types'
 
 const week = days.map((_, index) => index + 1)
 
-export function useHallEditor({ hall, companyId, onSave }: EditorProps) {
+export function useHallEditor({ hall, locations, companyId, onSave }: EditorProps) {
   const {
     control,
     register,
@@ -17,6 +17,7 @@ export function useHallEditor({ hall, companyId, onSave }: EditorProps) {
     resolver: zodResolver(hallInput),
     defaultValues: hall ?? {
       name: '',
+      locationId: locations[0]?.id,
       price: 1000,
       hours: week.map((day) => ({ day, start: 540, end: 1320 })),
       rates: [],

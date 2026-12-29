@@ -40,7 +40,7 @@ export function Events({ companyId, refresh }: { companyId: string; refresh: () 
             <b>{booking.hallName} · {dayLabel(booking.date)} · {time(booking.start)}</b>
             <p className="text-sm text-slate-500">{type} · версия {booking.version} · попыток {attempts}</p>
           </div>
-          <Badge color={deliveredAt ? 'teal' : error ? 'red' : 'gray'}>
+          <Badge color={deliveredAt ? 'iris' : error ? 'red' : 'gray'}>
             {deliveredAt ? 'Доставлено' : error ?? 'В очереди'}
           </Badge>
           {current && deliveredAt && booking.status !== 'cancelled' && <div className="flex gap-2">

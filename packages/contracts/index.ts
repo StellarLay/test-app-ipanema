@@ -6,7 +6,7 @@ export const phone = z.string().transform(value => value.replace(/\D/g, ''))
   .pipe(z.string().regex(/^[78]\d{10}$/, 'Введите российский номер телефона'))
   .transform(value => '+7' + value.slice(1))
 
-export const login = z.object({ phone, code: z.literal('0000') })
+export const login = z.object({ phone, code: z.string().regex(/^0000$/, 'Введите код 0000') })
 export const companyInput = z.object({ name: z.string().trim().min(1).max(100) })
 export type Company = { id: string; name: string; slug: string }
 export type Session = { phone: string; companies: Company[] }

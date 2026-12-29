@@ -3,15 +3,17 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { days, hallInput, time, type Hall, type HallInput } from '@ipanema/contracts'
 import { api } from '../../../libs/api'
+import { durationLabel } from '../../../libs/format'
 
 const week = days.map((_, index) => index + 1)
 const times = Array.from({ length: 49 }, (_, index) => ({ value: String(index * 30), label: time(index * 30) }))
-const intervals = times.slice(1).map(item => ({ ...item, label: Number(item.value) / 60 + ' ч' }))
+const intervals = times.slice(1).map(item => ({ ...item, label: durationLabel(Number(item.value)) }))
 
 function TimeInput({ label, value, onChange, duration = false }: {
   label: string; value: number; onChange: (value: number) => void; duration?: boolean
 }) {
   return <Select label={label} data={duration ? intervals : times} value={String(value)} allowDeselect={false}
+    searchable nothingFoundMessage="Нет такого времени"
     onChange={value => onChange(Number(value))} />
 }
 
@@ -40,7 +42,8 @@ export function Editor({ hall, companyId, onClose, onSave }: {
       <TextInput label="Название зала" placeholder="Например, Большой зал" {...register('name')}
         error={errors.name && 'Введите название зала'} />
       <Controller control={control} name="price" render={({ field }) =>
-        <NumberInput label="Базовая ставка, ₽/ч" min={1} max={1000000} allowDecimal={false} {...field}
+        <NumberInput label="Базовая ставка, ₽/ч" min={1} max={1000000} allowDecimal={false}
+          thousandSeparator=" " inputMode="numeric" {...field}
           error={errors.price && 'Введите ставку от 1 до 1 000 000 ₽'} />} />
       <h3 className="font-semibold">Рабочие часы · МСК</h3>
       <Controller control={control} name="hours" render={({ field }) =>
@@ -79,7 +82,8 @@ export function Editor({ hall, companyId, onClose, onSave }: {
               <TimeInput label={['С', 'До', 'Аренда от'][position]} duration={fieldName === 'minDuration'}
                 value={field.value} onChange={field.onChange} />} />)}
           <Controller name={`rates.${index}.price`} control={control} render={({ field }) =>
-            <NumberInput label="Ставка, ₽/ч" min={1} max={1000000} allowDecimal={false} {...field} />} />
+            <NumberInput label="Ставка, ₽/ч" min={1} max={1000000} allowDecimal={false}
+              thousandSeparator=" " inputMode="numeric" {...field} />} />
         </div>
         <Button size="xs" color="red" variant="subtle" onClick={() => rates.remove(index)}>Удалить тариф</Button>
       </div>)}

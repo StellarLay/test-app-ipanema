@@ -1,24 +1,34 @@
 import { useState } from 'react'
-import { Alert, Loader } from '@mantine/core'
+import { Alert, Loader, SegmentedControl } from '@mantine/core'
 import useSWR from 'swr'
 import { time, type Booking } from '@ipanema/contracts'
 import { Details, Status } from '../../../components/booking/details'
-import { dayLabel, money } from '../../../libs/format'
+import { dayLabel, isPast, money, today } from '../../../libs/format'
 
 export function Account() {
   const { data, error, mutate } = useSWR<Booking[]>('/bookings')
   const [selected, setSelected] = useState<Booking>()
+  const [view, setView] = useState('upcoming')
+  const bookings = data?.filter(item => {
+    const active = item.status !== 'cancelled' && !isPast(item.date, item.start)
+    return view === 'upcoming' ? active : !active
+  })
+  if (view === 'upcoming') bookings?.reverse()
   return <section className="mx-auto max-w-3xl">
-    <h1 className="mb-6 text-2xl font-semibold">Мои бронирования</h1>
-    {error ? <Alert color="red">{error.message}</Alert> : !data ? <Loader /> :
-      !data.length ? <Alert>Здесь появятся ваши бронирования во всех компаниях</Alert> :
+    <h1 className="mb-5 text-2xl font-extrabold tracking-tight">Мои бронирования</h1>
+    <SegmentedControl value={view} onChange={setView} className="mb-5"
+      data={[{ label: 'Предстоящие', value: 'upcoming' }, { label: 'История', value: 'history' }]} />
+    {error ? <Alert color="red">{error.message}</Alert> : !bookings ? <Loader /> :
+      !bookings.length ? <Alert>{view === 'upcoming' ? 'Пока нет предстоящих бронирований' : 'История пока пуста'}</Alert> :
       <div className="grid gap-3">
-        {data.map(booking => <button key={booking.id} onClick={() => setSelected(booking)}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-teal-500">
+        {bookings.map(booking => <button key={booking.id} onClick={() => setSelected(booking)}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-indigo-500">
           <div>
             <p className="text-sm text-slate-500">{booking.companyName}</p>
             <h2 className="my-1 font-semibold">{booking.hallName}</h2>
-            <span className="text-sm">{dayLabel(booking.date)} · {time(booking.start)}–{time(booking.end)}</span>
+            <span className="text-sm">{dayLabel(booking.date)}
+              {booking.date.slice(0, 4) !== today().slice(0, 4) && ' ' + booking.date.slice(0, 4)}
+              {' · '}{time(booking.start)}–{time(booking.end)}</span>
           </div>
           <div className="grid justify-items-end gap-2"><Status booking={booking}/><b>{money(booking.total)}</b></div>
         </button>)}

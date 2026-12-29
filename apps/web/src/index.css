@@ -1,9 +1,33 @@
 @layer theme, base, mantine, components, utilities;
 @import "tailwindcss";
 @import "@mantine/core/styles.layer.css";
+@import "@mantine/dates/styles.layer.css";
+@import "@fontsource-variable/manrope";
 
 body {
-  background: #f5f7f6;
-  color: #172f2c;
+  background: #f5f6fb;
+  color: #19203c;
+  font-variant-numeric: tabular-nums;
 }
 button:not(:disabled) { cursor: pointer; }
+.studio-photo {
+  background: linear-gradient(0deg, #121535df, #191a4f18 75%), url('/studio.jpg') center / cover;
+  background-color: #1b2045;
+}
+.mantine-Input-input {
+  font-weight: 550;
+  border-color: #dce0ec;
+}
+.mantine-Input-input:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 3px #5648ed14;
+}
+.mantine-InputWrapper-label {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.mantine-Button-root { font-weight: 700; }
+.mantine-Drawer-title, .mantine-Modal-title { font-weight: 800; }
+@media (max-width: 640px) {
+  .mantine-Input-input { font-size: 16px; }
+}

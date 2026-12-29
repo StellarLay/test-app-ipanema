@@ -27,7 +27,7 @@ export function Halls({ calendar, refresh }: { calendar: Calendar; refresh: () =
         <div className="mt-3 flex flex-wrap gap-1">
           {hall.hours.slice().sort((a, b) => a.day - b.day).map(item =>
             <span key={item.day} title={time(item.start) + '–' + time(item.end)}
-              className="rounded bg-teal-50 p-1.5 text-xs text-teal-800">{days[item.day - 1]}</span>)}
+              className="rounded bg-indigo-50 p-1.5 text-xs text-indigo-800">{days[item.day - 1]}</span>)}
         </div>
       </article>)}
     </div>

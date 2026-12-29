@@ -1,5 +1,6 @@
 import { Alert, Button, Loader, Menu } from '@mantine/core'
-import { IconCalendar, IconChevronDown, IconLogout, IconSunHigh } from '@tabler/icons-react'
+import { IconCalendar, IconChevronDown, IconLogout, IconSunHigh, IconUserCircle } from '@tabler/icons-react'
+import { formatPhone } from '../../libs/format'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSession } from '../../libs/session'
 import { lazy, Suspense } from 'react'
@@ -18,33 +19,35 @@ export function App() {
   const home = session?.companies.length ? '/app/' + session.companies[0].id : '/app/setup'
   const login = <Navigate to="/auth" state={{ from: location.pathname }} replace />
   return <>
-    <header className="border-b border-slate-200 bg-white">
+    <header className="bg-[#171b36] text-white">
       <div className="mx-auto flex h-17 max-w-[1500px] items-center justify-between px-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
-          <span className="rounded-xl bg-teal-800 p-1.5 text-white"><IconSunHigh size={23} /></span>
+        <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+          <span className="rounded-xl bg-indigo-500 p-1.5 text-white"><IconSunHigh size={23} /></span>
           Ipanema
         </Link>
-        {session ? <div className="flex items-center gap-3">
-          <Link to="/account" aria-label="Мои бронирования" className="flex items-center gap-2 text-sm font-medium hover:text-teal-700">
+        {session ? <div className="flex items-center gap-2 sm:gap-7">
+          <Link to="/account" aria-label="Мои бронирования" className="flex items-center gap-2 text-sm font-semibold text-indigo-100 hover:text-white">
             <IconCalendar size={18} /><span className="hidden sm:inline">Мои бронирования</span>
           </Link>
           <Menu position="bottom-end">
             <Menu.Target>
-              <Button variant="light" size="sm" rightSection={<IconChevronDown size={16}/>}>
-                <span className="hidden sm:inline">{session.phone}</span><span className="sm:hidden">Профиль</span>
+              <Button variant="subtle" color="white" size="sm" px="xs" leftSection={<IconUserCircle size={20}/>}
+                rightSection={<IconChevronDown size={16}/>}>
+                <span className="hidden sm:inline">{formatPhone(session.phone)}</span><span className="sm:hidden">Профиль</span>
               </Button>
             </Menu.Target>
             <Menu.Dropdown>
-              <Menu.Label>{session.phone}</Menu.Label>
+              <Menu.Label>{formatPhone(session.phone)}</Menu.Label>
               <Menu.Item component={Link} to="/account">Мои бронирования</Menu.Item>
               <Menu.Item component={Link} to={home}>Управление залами</Menu.Item>
               <Menu.Item leftSection={<IconLogout size={16}/>} onClick={logout}>Выйти</Menu.Item>
             </Menu.Dropdown>
           </Menu>
-        </div> : <Button component={Link} to="/auth" state={{ from: location.pathname }} variant="light">Войти</Button>}
+        </div> : location.pathname !== '/auth' && <Button component={Link} to="/auth"
+          state={{ from: location.pathname }} variant="white">Войти</Button>}
       </div>
     </header>
-    <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-8 sm:py-8">
+    <main className="mx-auto max-w-[1580px] px-4 py-5 sm:px-8 sm:py-6">
       <Suspense fallback={<Loader />}><Routes>
         <Route path="/" element={<Navigate to={session ? home : '/auth'} replace />} />
         <Route path="/auth" element={session ? <Navigate to={location.state?.from ?? home} replace /> : <Auth />} />

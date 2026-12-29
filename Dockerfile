@@ -7,4 +7,4 @@ COPY packages/contracts/package.json packages/contracts/
 RUN npm ci
 COPY . .
 RUN npm run build
-CMD ["node", "apps/api/src/main.ts"]
+CMD ["node", "apps/api/dist/main.js"]

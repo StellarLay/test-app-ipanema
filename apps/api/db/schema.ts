@@ -1,0 +1,73 @@
+import { integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import type { Booking, BookingEvent, HallInput, Incoming, Quote } from '@ipanema/contracts'
+
+const instant = (name: string) => timestamp(name, { withTimezone: true })
+const identifier = () => uuid('id').primaryKey().defaultRandom()
+
+export const users = pgTable('users', {
+  id: identifier(),
+  phone: text('phone').notNull(),
+})
+
+export const sessions = pgTable('sessions', {
+  token: uuid('token').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull(),
+  expiresAt: instant('expires_at').notNull().defaultNow(),
+})
+
+export const companies = pgTable('companies', {
+  id: identifier(),
+  name: text('name').notNull(),
+  slug: uuid('slug').notNull().defaultRandom(),
+})
+
+export const memberships = pgTable('memberships', {
+  userId: uuid('user_id').notNull(),
+  companyId: uuid('company_id').notNull(),
+})
+
+export const halls = pgTable('halls', {
+  id: identifier(),
+  companyId: uuid('company_id').notNull(),
+  settings: jsonb('settings').$type<HallInput>().notNull(),
+})
+
+export const bookings = pgTable('bookings', {
+  id: identifier(),
+  companyId: uuid('company_id').notNull(),
+  hallId: uuid('hall_id').notNull(),
+  clientId: uuid('client_id').notNull(),
+  startsAt: instant('starts_at').notNull(),
+  endsAt: instant('ends_at').notNull(),
+  status: text('status').$type<Booking['status']>().notNull().default('pending'),
+  total: integer('total').notNull(),
+  parts: jsonb('parts').$type<Quote['parts']>().notNull(),
+  version: integer('version').notNull().default(1),
+})
+
+export const requests = pgTable('requests', {
+  userId: uuid('user_id').notNull(),
+  key: uuid('key').notNull(),
+  payload: jsonb('payload').notNull(),
+  response: jsonb('response').$type<Booking>(),
+})
+
+export const outbox = pgTable('outbox', {
+  id: identifier(),
+  payload: jsonb('payload').$type<BookingEvent>().notNull(),
+  attempts: integer('attempts').notNull().default(0),
+  nextAttempt: instant('next_attempt').notNull().defaultNow(),
+  deliveredAt: instant('delivered_at'),
+  error: text('error'),
+})
+
+export const inbox = pgTable('inbox', {
+  id: uuid('id').primaryKey(),
+  payload: jsonb('payload').$type<Incoming>().notNull(),
+})
+
+export const crmBookings = pgTable('crm_bookings', {
+  id: uuid('id').primaryKey(),
+  version: integer('version').notNull(),
+  payload: jsonb('payload').$type<BookingEvent & { eventId: string }>().notNull(),
+})

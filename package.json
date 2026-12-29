@@ -4,7 +4,7 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "build": "npm run build -w web && npm run build -w api",
-    "test": "vitest run",
+    "test": "npm run build -w api && vitest run apps/api/dist/tests",
     "lint": "oxlint apps packages"
   },
   "devDependencies": {

@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { createHmac } from 'node:crypto'
-import { createApp } from '../src/app.ts'
-import { migrate, pool } from '../src/db/index.ts'
+import { createApp } from '../app.js'
+import { Database } from '../db/database.module.js'
 
-const app = createApp()
+const app = await createApp()
 const post = (url: string, payload: object, cookie = '', key = crypto.randomUUID()) =>
   app.inject({ method: 'POST', url: '/api' + url, payload, headers: { cookie, 'idempotency-key': key } })
 
@@ -14,12 +14,12 @@ async function login() {
 }
 
 beforeAll(async () => {
-  if (process.env.DATABASE_URL) await migrate()
+  if (process.env.DATABASE_URL) await app.get(Database).migrate()
+  await app.init()
 })
 
 afterAll(async () => {
   await app.close()
-  await pool.end()
 })
 
 test.skipIf(!process.env.DATABASE_URL)('Гонка, повтор заявки, изоляция, перенос и отмена через webhook', async () => {
@@ -60,6 +60,11 @@ test.skipIf(!process.env.DATABASE_URL)('Гонка, повтор заявки, �
   expect(publicView.json().busy).toHaveLength(2)
   const event = { eventId: crypto.randomUUID(), companyId: company.id, bookingId: booking.id, version: 1, status: 'cancelled' }
   const signature = createHmac('sha256', process.env.WEBHOOK_SECRET!).update(JSON.stringify(event)).digest('hex')
+  const invalid = await app.inject({
+    method: 'POST', url: '/api/webhooks/bookings', payload: { ...event, version: 2 },
+    headers: { 'x-signature': signature },
+  })
+  expect(invalid.statusCode).toBe(401)
   const hook = () => app.inject({
     method: 'POST', url: '/api/webhooks/bookings', payload: event, headers: { 'x-signature': signature },
   })

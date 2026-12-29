@@ -1,18 +1,18 @@
 INSERT INTO users (phone)
 SELECT '+790000000' || lpad(n::text, 2, '0') FROM generate_series(1, 10) n
 ON CONFLICT DO NOTHING;
-INSERT INTO companies (id, name, slug) VALUES
-  ('00000000-0000-4000-8000-000000000001', 'Ipanema', '10000000-0000-4000-8000-000000000001'),
-  ('00000000-0000-4000-8000-000000000002', 'Атмосфера', '10000000-0000-4000-8000-000000000002')
+INSERT INTO companies (id, name, legacy_slug, slug) VALUES
+  ('00000000-0000-4000-8000-000000000001', 'Ipanema', '10000000-0000-4000-8000-000000000001', available_company_slug('Ipanema')),
+  ('00000000-0000-4000-8000-000000000002', 'Атмосфера', '10000000-0000-4000-8000-000000000002', available_company_slug('Атмосфера'))
 ON CONFLICT DO NOTHING;
 INSERT INTO memberships
 SELECT u.id, c.id FROM users u CROSS JOIN companies c
-WHERE u.phone = '+79000000001' AND c.slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
+WHERE u.phone = '+79000000001' AND c.legacy_slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
 ON CONFLICT DO NOTHING;
 INSERT INTO locations (id, company_id, name, address)
 SELECT ('30000000-0000-4000-8000-00000000000' || right(c.id::text, 1))::uuid, c.id,
        'Центр', 'Невский проспект, 10'
-FROM companies c WHERE c.slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
+FROM companies c WHERE c.legacy_slug IN ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002')
 ON CONFLICT DO NOTHING;
 INSERT INTO locations (id, company_id, name, address) VALUES
   ('30000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001', 'Петроградская', 'Большой проспект П. С., 20')
@@ -36,6 +36,6 @@ SELECT ('20000000-0000-4000-8000-' || right(c.id::text, 1) || lpad(n::text, 11, 
              {"days":[1,2,3,4,5,6,7],"start":1080,"end":1320,"price":1600,"minDuration":120}]'::jsonb
 )
 FROM companies c CROSS JOIN generate_series(1,30) n
-WHERE c.slug = '10000000-0000-4000-8000-000000000001'
-   OR (c.slug = '10000000-0000-4000-8000-000000000002' AND n <= 3)
+WHERE c.legacy_slug = '10000000-0000-4000-8000-000000000001'
+   OR (c.legacy_slug = '10000000-0000-4000-8000-000000000002' AND n <= 3)
 ON CONFLICT DO NOTHING;

@@ -18,7 +18,8 @@ export const sessions = pgTable('sessions', {
 export const companies = pgTable('companies', {
   id: identifier(),
   name: text('name').notNull(),
-  slug: uuid('slug').notNull().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  legacySlug: uuid('legacy_slug').notNull().defaultRandom(),
 })
 
 export const memberships = pgTable('memberships', {

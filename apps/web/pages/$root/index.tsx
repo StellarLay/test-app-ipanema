@@ -28,8 +28,8 @@ export const App = () => {
         ? 'account'
         : 'auth'
   if (error) return <Alert color="red">{error.message}</Alert>
-  const home = session?.companies.length ? '/app/' + session.companies[0].id : '/app/setup'
-  const login = <Navigate to="/auth" state={{ from: location.pathname }} replace />
+  const home = session?.companies.length ? '/app/' + session.companies[0].slug : '/app/setup'
+  const login = <Navigate to="/auth" state={{ from: location.pathname + location.search }} replace />
   return (
     <>
       <header className="bg-[#171b36] text-white">
@@ -82,7 +82,12 @@ export const App = () => {
             </div>
           ) : (
             location.pathname !== '/auth' && (
-              <Button component={Link} to="/auth" state={{ from: location.pathname }} variant="white">
+              <Button
+                component={Link}
+                to="/auth"
+                state={{ from: location.pathname + location.search }}
+                variant="white"
+              >
                 Войти
               </Button>
             )
@@ -103,7 +108,7 @@ export const App = () => {
                 />
                 <Route path="/book/:slug" element={<PublicBooking />} />
                 <Route path="/app/setup" element={session ? <Setup /> : login} />
-                <Route path="/app/:companyId" element={session ? <Workspace /> : login} />
+                <Route path="/app/:slug" element={session ? <Workspace /> : login} />
                 <Route path="/account" element={session ? <Account /> : login} />
                 <Route path="*" element={<Alert>Страница не найдена</Alert>} />
               </Routes>

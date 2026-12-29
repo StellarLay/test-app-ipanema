@@ -10,7 +10,9 @@ export const phone = z
 
 export const login = z.object({ phone, code: z.string().regex(/^0000$/, 'Введите код 0000') })
 export const companyInput = z.object({ name: z.string().trim().min(1).max(100) })
-export type Company = { id: string; name: string; slug: string }
+export const companySlug = z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+export const company = companyInput.extend({ id, slug: companySlug })
+export type Company = z.infer<typeof company>
 export type Session = { phone: string; companies: Company[] }
 
 export const locationInput = companyInput.extend({ address: z.string().trim().max(200) })

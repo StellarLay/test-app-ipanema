@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { createHmac } from 'node:crypto'
+import { eq } from 'drizzle-orm'
+import { companies } from '../db/schema.js'
 import { createApp } from '../app.js'
 import { Database } from '../db/database.module.js'
 
@@ -123,6 +125,26 @@ test.skipIf(!process.env.DATABASE_URL)(
     expect(list.json()[0].status).toBe('cancelled')
     expect(list.json()[0].version).toBe(2)
     expect((await confirm(admin, 2, item)).statusCode).toBe(409)
+  },
+)
+
+test.skipIf(!process.env.DATABASE_URL)(
+  'Уникальные адреса одноимённых компаний и старые публичные ссылки',
+  async () => {
+    const owner = await login()
+    const name = 'Студия Ритма ' + crypto.randomUUID().slice(0, 8)
+    const result = await Promise.all([
+      post('/companies', { name }, owner),
+      post('/companies', { name }, owner),
+    ])
+    const list = result.map((response) => response.json())
+    const base = 'studiya-ritma-' + name.slice(-8)
+    expect(list.map((item) => item.slug).sort()).toEqual([base, base + '-2'])
+    const [old] = await app.get(Database).db.select().from(companies).where(eq(companies.id, list[0].id))
+    for (const slug of [list[0].slug, old.legacySlug]) {
+      const response = await app.inject({ url: '/api/public/' + slug + '?day=2026-01-01' })
+      expect(response.json().company).toEqual(list[0])
+    }
   },
 )
 

@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common'
 import { and, eq, sql } from 'drizzle-orm'
-import type { Calendar, HallInput } from '@ipanema/contracts'
+import { id, type Calendar, type HallInput } from '@ipanema/contracts'
 import { Database } from '../../db/database.module.js'
 import { companies, halls, memberships, locations } from '../../db/schema.js'
 import { requireRow } from '../../libs/http.js'
@@ -16,7 +16,15 @@ export class HallService {
   /** Компания и первая запись о полномочиях владельца появляются одновременно. */
   async createCompany(userId: string, name: string) {
     return this.database.db.transaction(async (tx) => {
-      const [company] = await tx.insert(companies).values({ name }).returning()
+      // При одновременной регистрации одноимённых компаний повторяем выбор свободного адреса.
+      const insertCompany = () =>
+        tx
+          .insert(companies)
+          .values({ name, slug: sql`available_company_slug(${name})` })
+          .onConflictDoNothing({ target: companies.slug })
+          .returning({ id: companies.id, name: companies.name, slug: companies.slug })
+      let [company] = await insertCompany()
+      while (!company) [company] = await insertCompany()
       await tx.insert(memberships).values({ companyId: company.id, userId })
       await tx.insert(locations).values({ companyId: company.id, name: 'Основная площадка' })
       return company
@@ -57,10 +65,15 @@ export class HallService {
 
   /** Публичная ссылка даёт доступ только к расписанию и занятости. */
   async calendar(value: string, day: string, isAdmin: boolean): Promise<Calendar> {
+    const column = isAdmin
+      ? companies.id
+      : id.safeParse(value).success
+        ? companies.legacySlug
+        : companies.slug
     const [record] = await this.database.db
-      .select()
+      .select({ id: companies.id, name: companies.name, slug: companies.slug })
       .from(companies)
-      .where(eq(isAdmin ? companies.id : companies.slug, value))
+      .where(eq(column, value))
     const company = requireRow(record)
     const rows = await this.database.db
       .select()

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, UseGuards } from '@nestjs/common'
-import { companyInput, date, hallInput, id, type HallInput } from '@ipanema/contracts'
+import { companyInput, companySlug, date, hallInput, id, type HallInput } from '@ipanema/contracts'
 import { parse } from '../../libs/http.js'
 import { CompanyGuard, SessionGuard, UserId } from '../auth/auth.guard.js'
 import { HallService } from './hall.service.js'
@@ -28,7 +28,7 @@ export class HallController {
   @Get('public/:slug')
   @ApiParam({
     name: 'slug',
-    schema: { type: 'string', format: 'uuid', example: '10000000-0000-4000-8000-000000000001' },
+    schema: { type: 'string', example: 'ipanema' },
   })
   @DayQuery()
   @Endpoint('Посмотреть занятость по публичной ссылке', 'PublicCalendar', {
@@ -36,7 +36,7 @@ export class HallController {
       'Публичный календарь содержит расписание, тарифы и занятые интервалы в busy. Массив bookings всегда пуст.',
     errors: [400, 404],
   })
-  publicCalendar(@Param('slug', parse(id)) slug: string, @Query('day', parse(date)) day: string) {
+  publicCalendar(@Param('slug', parse(companySlug)) slug: string, @Query('day', parse(date)) day: string) {
     return this.service.calendar(slug, day, false)
   }
 

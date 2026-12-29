@@ -21,7 +21,7 @@ export const useSetup = () => {
     try {
       const company = await api<Company>('/companies', 'POST', values)
       await refresh()
-      navigate('/app/' + company.id + '?tab=halls')
+      navigate('/app/' + company.slug + '?tab=halls')
     } catch (error) {
       setError('root', { message: (error as Error).message })
     }

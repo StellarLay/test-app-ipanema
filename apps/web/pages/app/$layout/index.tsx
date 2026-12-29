@@ -1,4 +1,5 @@
 import { Alert, Button, CopyButton, Menu, Select, Tabs } from '@mantine/core'
+import { Navigate, useLocation } from 'react-router-dom'
 import { ScreenSkeleton } from '../../../components/skeletons'
 import {
   IconCalendar,
@@ -19,12 +20,13 @@ import { RentalSettings } from '../settings'
 import { Analytics } from '../analytics'
 
 export const Workspace = () => {
+  const { pathname, search } = useLocation()
   const {
     data,
     error,
     day,
     tab,
-    companyId,
+    company,
     link,
     refresh,
     companies,
@@ -33,13 +35,16 @@ export const Workspace = () => {
     changeTab,
     changeDay,
   } = useWorkspace()
+  if (!company) return <Alert color="red">Компания не найдена или у вас нет доступа</Alert>
+  const path = '/app/' + company.slug
+  if (pathname !== path) return <Navigate to={path + search} replace />
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="flex items-center gap-1">
           <Select
             aria-label="Компания"
-            value={companyId}
+            value={company.slug}
             allowDeselect={false}
             data={companies}
             onChange={switchCompany}

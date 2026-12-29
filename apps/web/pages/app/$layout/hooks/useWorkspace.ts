@@ -7,12 +7,15 @@ import { today } from '../../../../libs/format'
 
 export const useWorkspace = () => {
   const { session } = useSession()
-  const { companyId = '' } = useParams()
+  const { slug } = useParams()
+  // Сопоставляем адрес только с компаниями из текущей сессии, включая старые ссылки с UUID.
+  const company = session?.companies.find((item) => item.slug === slug || item.id === slug)
+  const companyId = company?.id
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const day = params.get('day') ?? today()
   const tab = params.get('tab') ?? 'calendar'
-  const { data, error } = useSWR<Calendar>(companyCalendarKey(companyId, day))
+  const { data, error } = useSWR<Calendar>(companyId ? companyCalendarKey(companyId, day) : null)
   const { mutate } = useSWRConfig()
   const link = data ? location.origin + '/book/' + data.company.slug : ''
 
@@ -32,10 +35,10 @@ export const useWorkspace = () => {
     error,
     day,
     tab,
-    companyId,
+    company,
     link,
     refresh,
-    companies: session?.companies.map((company) => ({ value: company.id, label: company.name })) ?? [],
+    companies: session?.companies.map((company) => ({ value: company.slug, label: company.name })) ?? [],
     switchCompany: (value: string | null) => {
       if (value) navigate('/app/' + value)
     },

@@ -4,6 +4,7 @@ import {
   booking,
   bookingEvent,
   bookingInput,
+  company,
   companyInput,
   hallInput,
   id,
@@ -15,7 +16,6 @@ import {
   slot,
 } from '@ipanema/contracts'
 
-const company = companyInput.extend({ id, slug: id })
 const location = locationInput.extend({ id, companyId: id })
 const promo = promoInput.extend({ id, companyId: id })
 const hall = hallInput.safeExtend({ id, locationId: id })

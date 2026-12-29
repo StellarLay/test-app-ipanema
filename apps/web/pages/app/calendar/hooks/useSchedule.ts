@@ -74,10 +74,15 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
 
   function onSaved(booking: Booking, moved: boolean) {
     if (booking.date !== day) onDay(booking.date)
-    if (moved) setNotice('Бронь перенесена')
-    else if (booking.seriesId && booking.seriesSize)
-      setNotice('Серия создана · ' + visitsLabel(booking.seriesSize))
-    else setNotice('Бронь создана')
+    if (moved) {
+      setNotice(
+        booking.status === 'pending' ? 'Бронь перенесена · Ожидает подтверждения' : 'Бронь перенесена',
+      )
+    } else if (booking.seriesId && booking.seriesSize) {
+      setNotice('Серия создана · ' + visitsLabel(booking.seriesSize) + ' · Ожидают подтверждения')
+    } else {
+      setNotice('Бронь создана · Ожидает подтверждения')
+    }
   }
 
   return {

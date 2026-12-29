@@ -150,6 +150,23 @@ export class BookingService {
     })
   }
 
+  /** Подтверждаем только ту версию, которую видел администратор. Повтор не создаёт новое событие. */
+  async confirm(companyId: string, bookingId: string, version: number) {
+    return this.database.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(bookings)
+        .where(and(eq(bookings.companyId, companyId), eq(bookings.id, bookingId)))
+        .for('update')
+      const booking = requireRow(row)
+      if (booking.status === 'confirmed') return this.repository.details(tx, bookingId)
+      if (booking.status === 'cancelled') throw new ConflictException('Бронь отменена')
+      if (booking.version !== version) throw new ConflictException('Бронь изменилась. Обновите страницу')
+      if (booking.startsAt.getTime() <= Date.now()) throw new ConflictException('Бронирование уже началось')
+      return this.repository.changeStatus(tx, bookingId, 'confirmed')
+    })
+  }
+
   /** Статус оплаты учитывается вручную и публикуется отдельной версией брони. */
   async changePayment(companyId: string, bookingId: string, payment: Payment, version: number) {
     return this.database.db.transaction(async (tx) => {

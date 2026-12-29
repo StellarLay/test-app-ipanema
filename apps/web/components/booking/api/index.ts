@@ -13,6 +13,12 @@ export function moveBooking(booking: Booking, slot: Slot, total: number) {
   })
 }
 
+export function confirmBooking(booking: Booking) {
+  return api<Booking>('/companies/' + booking.companyId + '/bookings/' + booking.id + '/confirm', 'PATCH', {
+    version: booking.version,
+  })
+}
+
 export function cancelBooking(booking: Booking, series: boolean) {
   const suffix = series ? '?series=true' : ''
   return api('/companies/' + booking.companyId + '/bookings/' + booking.id + suffix, 'DELETE')

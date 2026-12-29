@@ -1,38 +1,52 @@
 import { useState } from 'react'
 import { isPast } from '../../../libs/format'
-import { cancelBooking, changePayment } from '../api'
+import { cancelBooking, changePayment, confirmBooking } from '../api'
 import type { Payment } from '@ipanema/contracts'
 import type { DetailsProps } from '../types'
 
-export function useBookingDetails({ booking, onCancel, onPayment }: DetailsProps) {
-  const [confirm, setConfirm] = useState(false)
+type Action = 'cancel' | 'payment' | 'confirm'
+
+export function useBookingDetails({ booking, onCancel, onPayment, onConfirmed }: DetailsProps) {
+  const [confirmCancel, setConfirmCancel] = useState(false)
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [action, setAction] = useState<Action>()
   const canEdit = booking.status !== 'cancelled' && !isPast(booking.date, booking.start)
 
   const [series, setSeries] = useState(false)
 
-  async function cancel() {
-    setLoading(true)
-    try {
-      await cancelBooking(booking, series)
-      onCancel()
-    } catch (error) {
-      setError((error as Error).message)
-      setLoading(false)
-    }
-  }
-
-  async function updatePayment(status: Payment) {
-    setLoading(true)
+  async function run(action: Action, operation: () => Promise<void>) {
+    setAction(action)
     setError('')
     try {
-      onPayment?.(await changePayment(booking, status))
+      await operation()
     } catch (error) {
       setError((error as Error).message)
     } finally {
-      setLoading(false)
+      setAction(undefined)
     }
   }
-  return { confirm, setConfirm, error, loading, canEdit, cancel, series, setSeries, updatePayment }
+
+  return {
+    confirmCancel,
+    setConfirmCancel,
+    error,
+    action,
+    canEdit,
+    series,
+    setSeries,
+    cancel: () =>
+      run('cancel', async () => {
+        await cancelBooking(booking, series)
+        onCancel()
+      }),
+    confirm: () =>
+      run('confirm', async () => {
+        await confirmBooking(booking)
+        onConfirmed?.()
+      }),
+    updatePayment: (status: Payment) =>
+      run('payment', async () => {
+        onPayment?.(await changePayment(booking, status))
+      }),
+  }
 }

@@ -43,6 +43,7 @@ export const schemas = {
   Promo: promo,
   Discount: promo.pick({ code: true, percent: true }),
   BookingInput: bookingInput,
+  ConfirmInput: z.object({ version: z.int().positive() }),
   MoveInput: bookingInput.pick({ slot: true, total: true }).extend({ version: z.int().positive() }),
   PaymentInput: z.object({ payment, version: z.int().positive() }),
   Booking: booking,

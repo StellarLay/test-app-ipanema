@@ -27,6 +27,7 @@ const examples = {
   LocationInput: { name: 'Север', address: 'Лесной проспект, 10' },
   PromoInput: { code: 'START15', percent: 15, active: true },
   BookingInput: { slot, total: 261000, promoCode: 'DANCE10' },
+  ConfirmInput: { version: 1 },
   MoveInput: { slot: { ...slot, start: 960, end: 1020 }, total: 90000, version: 1 },
   PaymentInput: { payment: 'paid', version: 1 },
   IncomingEvent: {

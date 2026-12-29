@@ -77,6 +77,21 @@ test.skipIf(!process.env.DATABASE_URL)(
     const publicView = await app.inject({ url: '/api/public/' + company.slug + '?day=' + date })
     expect(publicView.json().bookings).toEqual([])
     expect(publicView.json().busy).toHaveLength(2)
+    const secondUrl = '/api' + url + '/' + second.json().id
+    const moved = await app.inject({
+      method: 'PATCH',
+      url: secondUrl,
+      payload: { ...input, slot: { ...slot, start: 720, end: 780 }, version: 1 },
+      headers: { cookie: admin },
+    })
+    expect(moved.json()).toMatchObject({ status: 'pending', version: 2 })
+    const confirm = (cookie: string, version: number, bookingUrl = secondUrl) =>
+      app.inject({ method: 'PATCH', url: bookingUrl + '/confirm', payload: { version }, headers: { cookie } })
+    expect((await confirm(loser, 2)).statusCode).toBe(403)
+    expect((await confirm(admin, 1)).statusCode).toBe(409)
+    const confirmed = await confirm(admin, 2)
+    expect(confirmed.json()).toMatchObject({ status: 'confirmed', version: 3 })
+    expect((await confirm(admin, 2)).json()).toEqual(confirmed.json())
     const event = {
       eventId: crypto.randomUUID(),
       companyId: company.id,
@@ -107,6 +122,7 @@ test.skipIf(!process.env.DATABASE_URL)(
     const list = await app.inject({ url: '/api/bookings', headers: { cookie: winner } })
     expect(list.json()[0].status).toBe('cancelled')
     expect(list.json()[0].version).toBe(2)
+    expect((await confirm(admin, 2, item)).statusCode).toBe(409)
   },
 )
 

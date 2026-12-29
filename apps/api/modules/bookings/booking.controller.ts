@@ -20,10 +20,9 @@ import { BookingService } from './booking.service.js'
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { CompanyParam, Endpoint } from '../../docs/endpoint.js'
 
-const moveInput = bookingInput
-  .pick({ slot: true, total: true })
-  .extend({ version: z.number().int().positive() })
-const paymentInput = z.object({ payment, version: z.number().int().positive() })
+const versionInput = z.object({ version: z.number().int().positive() })
+const moveInput = bookingInput.pick({ slot: true, total: true }).extend(versionInput.shape)
+const paymentInput = versionInput.extend({ payment })
 
 @ApiTags('Бронирования')
 @ApiCookieAuth('session')
@@ -89,6 +88,24 @@ export class BookingController {
     @Body(parse(moveInput)) input: z.infer<typeof moveInput>,
   ) {
     return this.service.move(companyId, bookingId, input)
+  }
+
+  @Patch('companies/:companyId/bookings/:bookingId/confirm')
+  @ApiParam({ name: 'bookingId', schema: { type: 'string', format: 'uuid' } })
+  @CompanyParam()
+  @Endpoint('Подтвердить бронь', 'Booking', {
+    body: 'ConfirmInput',
+    errors: [400, 401, 403, 404, 409],
+    description:
+      'Администратор подтверждает ожидающую бронь до начала аренды. Передайте текущую версию. Повторное подтверждение возвращает бронь без нового события.',
+  })
+  @UseGuards(CompanyGuard)
+  confirm(
+    @Param('companyId', parse(id)) companyId: string,
+    @Param('bookingId', parse(id)) bookingId: string,
+    @Body(parse(versionInput)) input: z.infer<typeof versionInput>,
+  ) {
+    return this.service.confirm(companyId, bookingId, input.version)
   }
 
   @Patch('companies/:companyId/bookings/:bookingId/payment')

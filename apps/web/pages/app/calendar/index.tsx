@@ -229,6 +229,7 @@ export function Schedule(props: ScheduleProps) {
         isAdmin
         onRefresh={refresh}
         onSaved={onSaved}
+        onConfirmed={() => setNotice('Бронь подтверждена')}
         onCancelled={() => setNotice('Бронь отменена')}
       />
     </>

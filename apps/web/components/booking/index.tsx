@@ -106,11 +106,7 @@ export function BookingDrawer(props: BookingFormProps) {
               disabled={!price || form.discount.loading}
               loading={form.isSubmitting}
             >
-              {booking
-                ? 'Сохранить перенос'
-                : form.occurrences > 1
-                  ? 'Забронировать серию'
-                  : 'Подтвердить бронь'}
+              {booking ? 'Сохранить перенос' : form.occurrences > 1 ? 'Забронировать серию' : 'Забронировать'}
             </Button>
           </form>
         ) : (

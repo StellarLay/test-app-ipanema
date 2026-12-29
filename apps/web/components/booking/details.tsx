@@ -20,8 +20,19 @@ export function Status({ booking }: { booking: Booking }) {
 
 export function Details(props: DetailsProps) {
   const { booking, onClose, onMove } = props
-  const { confirm, setConfirm, error, loading, canEdit, cancel, series, setSeries, updatePayment } =
-    useBookingDetails(props)
+  const {
+    confirm,
+    confirmCancel,
+    setConfirmCancel,
+    error,
+    action,
+    canEdit,
+    cancel,
+    series,
+    setSeries,
+    updatePayment,
+  } = useBookingDetails(props)
+  const canConfirm = !!props.onConfirmed && booking.status === 'pending'
   const payment = booking.payment ?? 'unpaid'
   return (
     <Modal opened onClose={onClose} centered title="Детали бронирования">
@@ -58,7 +69,7 @@ export function Details(props: DetailsProps) {
             label="Статус оплаты"
             value={payment}
             allowDeselect={false}
-            disabled={loading || confirm}
+            disabled={!!action || confirmCancel}
             data={Object.entries(paymentLabels).map(([value, label]) => ({
               label,
               value,
@@ -73,7 +84,7 @@ export function Details(props: DetailsProps) {
         )}
         {error && <Alert color="red">{error}</Alert>}
         {canEdit &&
-          (confirm ? (
+          (confirmCancel ? (
             <div className="grid gap-3">
               <p className="text-sm">Отменить бронь? Это время снова станет доступно для записи.</p>
               {booking.seriesId && (
@@ -85,18 +96,27 @@ export function Details(props: DetailsProps) {
               )}
               {payment === 'paid' && <Alert color="orange">Возврат оплаты отмечается отдельно.</Alert>}
               <div className="flex flex-wrap gap-2">
-                <Button disabled={loading} variant="default" onClick={() => setConfirm(false)}>
+                <Button disabled={!!action} variant="default" onClick={() => setConfirmCancel(false)}>
                   Назад
                 </Button>
-                <Button loading={loading} color="red" onClick={cancel}>
+                <Button loading={action === 'cancel'} color="red" onClick={cancel}>
                   Да, отменить бронь
                 </Button>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {onMove && <Button onClick={onMove}>Перенести</Button>}
-              <Button variant="light" color="red" onClick={() => setConfirm(true)}>
+              {canConfirm && (
+                <Button fullWidth loading={action === 'confirm'} disabled={!!action} onClick={confirm}>
+                  Подтвердить бронь
+                </Button>
+              )}
+              {onMove && (
+                <Button variant={canConfirm ? 'default' : 'filled'} disabled={!!action} onClick={onMove}>
+                  Перенести
+                </Button>
+              )}
+              <Button variant="light" color="red" disabled={!!action} onClick={() => setConfirmCancel(true)}>
                 Отменить бронь
               </Button>
             </div>

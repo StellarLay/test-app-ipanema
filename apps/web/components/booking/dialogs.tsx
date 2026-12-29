@@ -10,6 +10,7 @@ export function BookingDialogs({
   onRefresh,
   onSaved,
   onCancelled,
+  onConfirmed,
 }: BookingDialogsProps) {
   const [dialog, setDialog] = useAtom(bookingDialogAtom)
   const close = () => setDialog(null)
@@ -20,6 +21,15 @@ export function BookingDialogs({
       <Details
         booking={booking}
         onClose={close}
+        onConfirmed={
+          isAdmin
+            ? () => {
+                close()
+                onRefresh()
+                onConfirmed?.()
+              }
+            : undefined
+        }
         onPayment={
           isAdmin
             ? (updated) => {

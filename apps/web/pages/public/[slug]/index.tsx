@@ -44,6 +44,7 @@ export function PublicBooking() {
             ? 'Серия создана · ' + visitsLabel(success.seriesSize) + ' · '
             : 'Бронь создана · '}
           {success.hallName}, {dayLabel(success.date)}, {time(success.start)}–{time(success.end)}.
+          {success.seriesId ? ' Ожидают подтверждения.' : ' Ожидает подтверждения.'}
           <Link to="/account" className="ml-2 font-bold underline">
             Мои бронирования
           </Link>

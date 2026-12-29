@@ -1,4 +1,5 @@
-import { Alert, Button, CopyButton, Loader, Menu, Select, Tabs } from '@mantine/core'
+import { Alert, Button, CopyButton, Menu, Select, Tabs } from '@mantine/core'
+import { ScreenSkeleton } from '../../../components/skeletons'
 import { IconCalendar, IconCopy, IconDoor, IconExternalLink, IconLink, IconPlug, IconPlus } from '@tabler/icons-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import useSWR, { useSWRConfig } from 'swr'
@@ -54,7 +55,7 @@ export function Workspace() {
         </Menu.Dropdown>
       </Menu>
     </div>
-    {error ? <Alert color="red">{error.message}</Alert> : !data ? <Loader /> : <>
+    {error ? <Alert color="red">{error.message}</Alert> : !data ? <ScreenSkeleton page={tab} /> : <>
       {tab === 'calendar' && <Schedule calendar={data} day={day} onDay={day => {
         params.set('day', day)
         setParams(params)

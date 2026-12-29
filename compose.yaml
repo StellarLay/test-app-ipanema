@@ -22,6 +22,7 @@ services:
       DEMO_MODE: "true"
       DEMO_SEED: ${DEMO_SEED:-true}
       WEBHOOK_SECRET: local-demo-secret
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
       CRM_FAIL_ONCE: ${CRM_FAIL_ONCE:-false}
     ports:
       - "127.0.0.1:3180:3000"

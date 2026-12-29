@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Button, Loader, Select } from '@mantine/core'
+import { Alert, Button, Select } from '@mantine/core'
+import { ScreenSkeleton } from '../../../components/skeletons'
 import { IconChevronRight, IconClock } from '@tabler/icons-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import useSWR from 'swr'
@@ -24,7 +25,7 @@ export function PublicBooking() {
   const [selection, setSelection] = useState<Selection>()
   const [success, setSuccess] = useState<Booking>()
   if (error) return <Alert color="red">{error.message}</Alert>
-  if (!data) return <Loader />
+  if (!data) return <ScreenSkeleton page="public" />
   const hall = data.halls.find(item => item.id === hallId) ?? data.halls[0]
   const work = hall?.hours.find(item => item.day === weekday(day))
   const slots = []

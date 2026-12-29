@@ -1,4 +1,5 @@
-import { Alert, Button, Loader, Menu } from '@mantine/core'
+import { Alert, Button, Menu, Skeleton } from '@mantine/core'
+import { ScreenSkeleton } from '../../components/skeletons'
 import { IconCalendar, IconChevronDown, IconLogout, IconSunHigh, IconUserCircle } from '@tabler/icons-react'
 import { formatPhone } from '../../libs/format'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -14,7 +15,8 @@ const Account = lazy(() => import('../account/bookings').then(module => ({ defau
 export function App() {
   const { session, isLoading, error, logout } = useSession()
   const location = useLocation()
-  if (isLoading) return <Loader className="mx-auto mt-16 block" />
+  const page = location.pathname.startsWith('/book/') ? 'public' : location.pathname.startsWith('/app/')
+    ? 'calendar' : location.pathname === '/account' ? 'account' : 'auth'
   if (error) return <Alert color="red">{error.message}</Alert>
   const home = session?.companies.length ? '/app/' + session.companies[0].id : '/app/setup'
   const login = <Navigate to="/auth" state={{ from: location.pathname }} replace />
@@ -25,7 +27,7 @@ export function App() {
           <span className="rounded-xl bg-indigo-500 p-1.5 text-white"><IconSunHigh size={23} /></span>
           Ipanema
         </Link>
-        {session ? <div className="flex items-center gap-2 sm:gap-7">
+        {isLoading ? <Skeleton width={140} height={32} /> : session ? <div className="flex items-center gap-2 sm:gap-7">
           <Link to="/account" aria-label="Мои бронирования" className="flex items-center gap-2 text-sm font-semibold text-indigo-100 hover:text-white">
             <IconCalendar size={18} /><span className="hidden sm:inline">Мои бронирования</span>
           </Link>
@@ -48,7 +50,7 @@ export function App() {
       </div>
     </header>
     <main className="mx-auto max-w-[1580px] px-4 py-5 sm:px-8 sm:py-6">
-      <Suspense fallback={<Loader />}><Routes>
+      {isLoading ? <ScreenSkeleton page={page} /> : <Suspense fallback={<ScreenSkeleton page={page} />}><Routes>
         <Route path="/" element={<Navigate to={session ? home : '/auth'} replace />} />
         <Route path="/auth" element={session ? <Navigate to={location.state?.from ?? home} replace /> : <Auth />} />
         <Route path="/book/:slug" element={<PublicBooking />} />
@@ -56,7 +58,7 @@ export function App() {
         <Route path="/app/:companyId" element={session ? <Workspace /> : login} />
         <Route path="/account" element={session ? <Account /> : login} />
         <Route path="*" element={<Alert>Страница не найдена</Alert>} />
-      </Routes></Suspense>
+      </Routes></Suspense>}
     </main>
   </>
 }

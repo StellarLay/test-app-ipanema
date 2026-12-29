@@ -21,7 +21,7 @@ export async function listBookings(companyId: string, day: string) {
   return result.rows
 }
 
-async function emit(db: Db, bookingId: string, type: 'created' | 'updated' | 'cancelled') {
+export async function emit(db: Db, bookingId: string, type: 'created' | 'updated' | 'cancelled') {
   const result = await db.query<Booking>(select + ' WHERE b.id = $1', [bookingId])
   const booking = result.rows[0]
   await db.query('INSERT INTO outbox (payload) VALUES ($1)', [{ type: 'booking.' + type, booking }])

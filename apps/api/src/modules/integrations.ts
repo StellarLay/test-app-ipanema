@@ -32,14 +32,14 @@ function verify(request: FastifyRequest) {
 }
 
 export async function deliver() {
-  await transaction(async db => {
+  return transaction(async db => {
     const result = await db.query<{ id: string; payload: Event; attempts: number }>(
       `SELECT id, payload, attempts FROM outbox WHERE delivered_at IS NULL AND attempts < 5
        AND next_attempt <= now() ORDER BY next_attempt LIMIT 1 FOR UPDATE SKIP LOCKED`,
     )
     const event = result.rows[0]
-    if (!event) return
-    const url = process.env.WEBHOOK_URL ?? baseUrl + '/crm/events'
+    if (!event) return false
+    const url = process.env.WEBHOOK_URL || baseUrl + '/crm/events'
     try {
       const response = await send(url, { eventId: event.id, ...event.payload })
       if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -49,10 +49,11 @@ export async function deliver() {
          next_attempt = now() + interval '1 second' * power(2, attempts) WHERE id = $1`,
         [event.id, String(error)],
       )
-      return
+      return true
     }
     await db.query('UPDATE outbox SET delivered_at = now(), attempts = attempts + 1, error = NULL WHERE id = $1',
       [event.id])
+    return true
   })
 }
 

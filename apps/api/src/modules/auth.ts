@@ -26,6 +26,9 @@ export async function admin(request: FastifyRequest, companyId: string) {
 }
 
 export function authRoutes(app: FastifyInstance) {
+  app.get('/demo', async () => ({
+    enabled: process.env.DEMO_MODE === 'true' && process.env.DEMO_SEED === 'true' && !process.env.WEBHOOK_URL,
+  }))
   app.post('/auth', async (request, reply) => {
     if (process.env.DEMO_MODE !== 'true') throw new ApiError(403, 'Тестовый вход выключен')
     const { phone } = login.parse(request.body)

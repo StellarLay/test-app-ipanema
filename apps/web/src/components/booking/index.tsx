@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Drawer, Select } from '@mantine/core'
+import { Alert, Button, Drawer, Select, Skeleton } from '@mantine/core'
 import { Controller, useForm } from 'react-hook-form'
 import { PhoneInput } from '../phone-input'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -90,6 +90,7 @@ export function BookingDrawer({ calendar: initial, day: initialDay, selection, i
           setStart(first ?? -30)
           setEnd((first ?? -30) + 30)
         }} />
+      {!calendar ? <Skeleton height={160} radius="lg" visible={!calendarError} /> : <>
       <div className="grid grid-cols-2 gap-3">
         <Select label="Начало" data={options(starts)} value={String(start)} allowDeselect={false}
           searchable nothingFoundMessage="Нет такого времени"
@@ -107,6 +108,7 @@ export function BookingDrawer({ calendar: initial, day: initialDay, selection, i
           <span>Итого за {durationLabel(end - start)}</span><span className="text-xl">{money(price.total)}</span>
         </div>
       </div> : <Alert color="orange">Выберите свободное время</Alert>}
+      </>}
       {error && <Alert color="red">{error}</Alert>}
       {session ? <form onSubmit={handleSubmit(submit)} className="grid gap-4">
         {isAdmin && !booking ? <Controller name="clientPhone" control={control} render={({ field }) =>

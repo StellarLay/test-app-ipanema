@@ -3,7 +3,7 @@ import useSWR from 'swr'
 import { type HallStats } from '@ipanema/contracts'
 import { today } from '../../../../libs/format'
 
-export function useAnalytics(companyId: string) {
+export const useAnalytics = (companyId: string) => {
   const [from, setFrom] = useState(today())
   const [to, setTo] = useState(today())
   const [location, setLocation] = useState<string | null>(null)

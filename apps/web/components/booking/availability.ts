@@ -5,7 +5,7 @@ import { isPast } from '../../libs/format'
  * Возвращает допустимые окончания для заданного начала. При переносе исключаем
  * исходную бронь, чтобы клиент мог сдвинуть её в пределах прежнего интервала.
  */
-export function availableEnds(calendar: Calendar, slot: Slot, exclude?: string) {
+export const availableEnds = (calendar: Calendar, slot: Slot, exclude?: string) => {
   const hours = calendar.halls
     .find((hall) => hall.id === slot.hallId)
     ?.hours.find((item) => item.day === weekday(slot.date))

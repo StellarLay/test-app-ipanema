@@ -10,7 +10,7 @@ type Props = {
   isAdmin: boolean
 }
 
-export function BookingOptions({ form, isAdmin }: Props) {
+export const BookingOptions = ({ form, isAdmin }: Props) => {
   const [opened, { toggle }] = useDisclosure(false)
   const { discount, occurrences, setOccurrences, day, price } = form
   const dates = weeklyDates(day, occurrences)

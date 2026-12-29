@@ -5,7 +5,7 @@ import { useSession } from '../../../../libs/session'
 import { companyCalendarKey } from '../../../../libs/calendar'
 import { today } from '../../../../libs/format'
 
-export function useWorkspace() {
+export const useWorkspace = () => {
   const { session } = useSession()
   const { companyId = '' } = useParams()
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ export function useWorkspace() {
   const link = data ? location.origin + '/book/' + data.company.slug : ''
 
   /** Обновляем календарь, публичную страницу и события только текущей компании. */
-  function refresh() {
+  const refresh = () => {
     void mutate(
       (key) =>
         typeof key === 'string' &&

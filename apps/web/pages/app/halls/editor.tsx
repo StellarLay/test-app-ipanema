@@ -11,7 +11,7 @@ const times = Array.from({ length: 49 }, (_, index) => ({
 }))
 const intervals = times.slice(1).map((item) => ({ ...item, label: durationLabel(Number(item.value)) }))
 
-function TimeInput({
+const TimeInput = ({
   label,
   value,
   onChange,
@@ -21,7 +21,7 @@ function TimeInput({
   value: number
   onChange: (value: number) => void
   duration?: boolean
-}) {
+}) => {
   return (
     <Select
       label={label}
@@ -35,7 +35,7 @@ function TimeInput({
   )
 }
 
-export function Editor(props: EditorProps) {
+export const Editor = (props: EditorProps) => {
   const { hall, onClose } = props
   const { control, register, submit, errors, isSubmitting, week, rates, addRate } = useHallEditor(props)
   return (

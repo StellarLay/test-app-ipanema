@@ -5,7 +5,7 @@ import { companyInput, type Company } from '@ipanema/contracts'
 import { api } from '../../../../libs/api'
 import { useSession } from '../../../../libs/session'
 
-export function useSetup() {
+export const useSetup = () => {
   const navigate = useNavigate()
   const { refresh } = useSession()
   const {

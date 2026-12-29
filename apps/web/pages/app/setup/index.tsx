@@ -1,7 +1,7 @@
 import { Alert, Button, TextInput } from '@mantine/core'
 import { useSetup } from './hooks/useSetup'
 
-export function Setup() {
+export const Setup = () => {
   const { register, submit, errors, isSubmitting } = useSetup()
   return (
     <form className="mx-auto mt-10 grid max-w-md gap-5 rounded-2xl bg-white p-7 shadow-sm" onSubmit={submit}>

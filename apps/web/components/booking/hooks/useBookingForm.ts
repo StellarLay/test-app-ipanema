@@ -15,7 +15,7 @@ const minutes = Array.from({ length: 48 }, (_, index) => index * 30)
 const options = (values: number[]) => values.map((value) => ({ value: String(value), label: time(value) }))
 
 /** Смена даты загружает отдельный календарь. Стоимость всегда вычисляется по актуальному тарифу. */
-export function useBookingForm({
+export const useBookingForm = ({
   calendar: initial,
   day: initialDay,
   selection,
@@ -23,7 +23,7 @@ export function useBookingForm({
   isAdmin,
   onRefresh,
   onSuccess,
-}: BookingFormProps) {
+}: BookingFormProps) => {
   const { session } = useSession()
   const [day, setDay] = useState(initialDay)
   const [occurrences, setOccurrences] = useState(1)
@@ -55,7 +55,7 @@ export function useBookingForm({
     defaultValues: { clientPhone: needsPhone ? '7' : undefined },
   })
 
-  function changeStart(start: number, hallId = slot.hallId) {
+  const changeStart = (start: number, hallId = slot.hallId) => {
     if (!calendar) return
     const available = availableEnds(calendar, { ...slot, start, hallId }, booking?.id)
     const preferredEnd = start + slot.end - slot.start
@@ -63,7 +63,7 @@ export function useBookingForm({
     setError('')
   }
 
-  function changeHall(hallId: string) {
+  const changeHall = (hallId: string) => {
     if (!calendar) return
     const first = minutes.find(
       (start) => availableEnds(calendar, { ...slot, hallId, start }, booking?.id).length,

@@ -3,7 +3,7 @@ import { bookingDialogAtom, useSetAtom } from '../../../store'
 import type { Selection } from '../types'
 
 /** Календарь, карточки залов и личный кабинет открывают одну общую форму. */
-export function useBookingActions() {
+export const useBookingActions = () => {
   const setDialog = useSetAtom(bookingDialogAtom)
   return {
     showDetails: (booking: Booking) => setDialog({ kind: 'details', booking }),

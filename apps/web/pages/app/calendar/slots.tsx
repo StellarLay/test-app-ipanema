@@ -4,7 +4,7 @@ import { durationLabel, money } from '../../../libs/format'
 import { useSlotRange } from './hooks/useSlotRange'
 import type { SlotsProps } from './types'
 
-export function Slots(props: SlotsProps) {
+export const Slots = (props: SlotsProps) => {
   const { hall, columns, free, currentMinute } = props
   const { start, end, price, begin, extend, finish, select } = useSlotRange(props)
   return (

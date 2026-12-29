@@ -4,7 +4,7 @@ import { useBookingActions } from '../../../../components/booking/hooks/useBooki
 import type { SlotsProps } from '../types'
 
 /** Выделение ограничено одним залом и непрерывной последовательностью свободных ячеек. */
-export function useSlotRange({ hall, day, columns, free }: SlotsProps) {
+export const useSlotRange = ({ hall, day, columns, free }: SlotsProps) => {
   const { create } = useBookingActions()
   const [range, setRange] = useState<{ anchor: number; last: number }>()
   const start = range ? Math.min(range.anchor, range.last) : -1
@@ -23,7 +23,7 @@ export function useSlotRange({ hall, day, columns, free }: SlotsProps) {
     }
   }, [range])
 
-  function extend(value: number) {
+  const extend = (value: number) => {
     if (!range) return
     const from = Math.min(range.anchor, value)
     const to = Math.max(range.anchor, value)
@@ -32,7 +32,7 @@ export function useSlotRange({ hall, day, columns, free }: SlotsProps) {
     }
   }
 
-  function finish(value: number) {
+  const finish = (value: number) => {
     if (range && start <= value && value < end) create(slot)
     setRange(undefined)
   }

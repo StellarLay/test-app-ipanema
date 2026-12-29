@@ -7,7 +7,7 @@ import { Editor } from './editor'
 import { useHalls } from './hooks/useHalls'
 import type { HallsProps } from './types'
 
-export function Halls({ calendar, refresh }: HallsProps) {
+export const Halls = ({ calendar, refresh }: HallsProps) => {
   const { editing, create, edit, close, saved } = useHalls(refresh)
   return (
     <>

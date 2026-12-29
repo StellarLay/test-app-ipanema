@@ -6,7 +6,7 @@ import { useBookingDetails } from './hooks/useBookingDetails'
 import { PriceBreakdown } from './ui/price-breakdown'
 import type { DetailsProps } from './types'
 
-export function Status({ booking }: { booking: Booking }) {
+export const Status = ({ booking }: { booking: Booking }) => {
   const labels = { pending: 'Ожидает подтверждения', confirmed: 'Подтверждена', cancelled: 'Отменена' }
   return (
     <Badge
@@ -18,7 +18,7 @@ export function Status({ booking }: { booking: Booking }) {
   )
 }
 
-export function Details(props: DetailsProps) {
+export const Details = (props: DetailsProps) => {
   const { booking, onClose, onMove } = props
   const {
     confirm,

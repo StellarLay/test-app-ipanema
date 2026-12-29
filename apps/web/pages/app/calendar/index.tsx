@@ -9,7 +9,7 @@ import { MobileSchedule } from './mobile'
 import { useSchedule } from './hooks/useSchedule'
 import type { ScheduleProps } from './types'
 
-export function Schedule(props: ScheduleProps) {
+export const Schedule = (props: ScheduleProps) => {
   const { calendar, day, onDay, refresh } = props
   const {
     halls,

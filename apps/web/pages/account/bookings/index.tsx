@@ -6,7 +6,7 @@ import { Status } from '../../../components/booking/details'
 import { dayLabel, money, today } from '../../../libs/format'
 import { useAccount } from './hooks/useAccount'
 
-export function Account() {
+export const Account = () => {
   const { bookings, error, view, setView, showDetails, refresh } = useAccount()
   if (error) return <Alert color="red">{error.message}</Alert>
   if (!bookings) return <ScreenSkeleton page="account" />

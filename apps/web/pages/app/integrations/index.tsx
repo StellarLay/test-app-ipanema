@@ -5,7 +5,7 @@ import { dayLabel } from '../../../libs/format'
 import { useEvents } from './hooks/useEvents'
 import type { EventsProps } from './types'
 
-export function Events(props: EventsProps) {
+export const Events = (props: EventsProps) => {
   const { events, error, message, sending, send } = useEvents(props)
   if (error) return <Alert color="red">{error.message}</Alert>
   if (!events) return <ScreenSkeleton page="events" />

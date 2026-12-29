@@ -4,7 +4,7 @@ import type { Booking } from '@ipanema/contracts'
 import { useBookingActions } from '../../../../components/booking/hooks/useBookingActions'
 import { isPast } from '../../../../libs/format'
 
-export function useAccount() {
+export const useAccount = () => {
   const { data, error, mutate } = useSWR<Booking[]>('/bookings')
   const { showDetails } = useBookingActions()
   const [view, setView] = useState('upcoming')

@@ -6,7 +6,7 @@ import { isPast, now, today, visitsLabel } from '../../../../libs/format'
 import type { ScheduleProps } from '../types'
 
 /** Дата и фильтр живут в URL. Сетка и занятость вычисляются из одного ответа календаря. */
-export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
+export const useSchedule = ({ calendar, day, onDay }: ScheduleProps) => {
   const { create, showDetails } = useBookingActions()
   const [params, setParams] = useSearchParams()
   const [notice, setNotice] = useState('')
@@ -57,14 +57,14 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
     .sort((a, b) => a.start - b.start)
   const bookedMinutes = visibleBookings.reduce((sum, item) => sum + item.end - item.start, 0)
 
-  function setFilter(value: string | null) {
+  const setFilter = (value: string | null) => {
     const next = new URLSearchParams(params)
     if (value) next.set('hall', value)
     else next.delete('hall')
     setParams(next, { replace: true })
   }
 
-  function setLocation(value: string | null) {
+  const setLocation = (value: string | null) => {
     const next = new URLSearchParams(params)
     next.delete('hall')
     if (value) next.set('location', value)
@@ -72,7 +72,7 @@ export function useSchedule({ calendar, day, onDay }: ScheduleProps) {
     setParams(next, { replace: true })
   }
 
-  function onSaved(booking: Booking, moved: boolean) {
+  const onSaved = (booking: Booking, moved: boolean) => {
     if (booking.date !== day) onDay(booking.date)
     if (moved) {
       setNotice(

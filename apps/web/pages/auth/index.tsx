@@ -3,7 +3,7 @@ import { IconBuildingStore, IconUser } from '@tabler/icons-react'
 import { Login } from './ui/login'
 import { useDemoLogin } from './hooks/useDemoLogin'
 
-export function Auth() {
+export const Auth = () => {
   const { enabled, loading, error, openDemo } = useDemoLogin()
   return (
     <section className="mx-auto my-6 grid max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-indigo-950/5 md:my-12 md:grid-cols-2">

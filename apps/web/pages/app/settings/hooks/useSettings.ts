@@ -6,7 +6,7 @@ import { locationInput, promoInput, type Promo } from '@ipanema/contracts'
 import { promoKey, saveLocation, savePromo } from '../api'
 import type { Editor, SettingsProps } from '../types'
 
-export function useSettings({ calendar, refresh }: SettingsProps) {
+export const useSettings = ({ calendar, refresh }: SettingsProps) => {
   const companyId = calendar.company.id
   const { data: promos, error, mutate } = useSWR<Promo[]>(promoKey(companyId))
   const [editor, setEditor] = useState<Editor>()
@@ -14,14 +14,14 @@ export function useSettings({ calendar, refresh }: SettingsProps) {
   const locationForm = useForm({ resolver: zodResolver(locationInput) })
   const promoForm = useForm({ resolver: zodResolver(promoInput) })
 
-  function open(value: Editor) {
+  const open = (value: Editor) => {
     setMessage('')
     if (value.kind === 'location') locationForm.reset(value.item ?? { name: '', address: '' })
     else promoForm.reset(value.item ?? { code: '', percent: 10, active: true })
     setEditor(value)
   }
 
-  async function save(operation: Promise<unknown>) {
+  const save = async (operation: Promise<unknown>) => {
     try {
       await operation
       setEditor(undefined)

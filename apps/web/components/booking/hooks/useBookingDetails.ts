@@ -6,7 +6,7 @@ import type { DetailsProps } from '../types'
 
 type Action = 'cancel' | 'payment' | 'confirm'
 
-export function useBookingDetails({ booking, onCancel, onPayment, onConfirmed }: DetailsProps) {
+export const useBookingDetails = ({ booking, onCancel, onPayment, onConfirmed }: DetailsProps) => {
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [error, setError] = useState('')
   const [action, setAction] = useState<Action>()
@@ -14,7 +14,7 @@ export function useBookingDetails({ booking, onCancel, onPayment, onConfirmed }:
 
   const [series, setSeries] = useState(false)
 
-  async function run(action: Action, operation: () => Promise<void>) {
+  const run = async (action: Action, operation: () => Promise<void>) => {
     setAction(action)
     setError('')
     try {

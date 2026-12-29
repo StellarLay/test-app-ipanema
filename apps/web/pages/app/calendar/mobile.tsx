@@ -6,7 +6,7 @@ import { Status } from '../../../components/booking/details'
 import { formatPhone, money } from '../../../libs/format'
 import type { MobileScheduleProps } from './types'
 
-export function MobileSchedule({ halls, bookings, freeSlots }: MobileScheduleProps) {
+export const MobileSchedule = ({ halls, bookings, freeSlots }: MobileScheduleProps) => {
   const { create, showDetails } = useBookingActions()
   return (
     <div className="grid gap-3 md:hidden">

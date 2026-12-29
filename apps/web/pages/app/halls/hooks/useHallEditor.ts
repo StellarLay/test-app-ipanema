@@ -6,7 +6,7 @@ import type { EditorProps } from '../types'
 
 const week = days.map((_, index) => index + 1)
 
-export function useHallEditor({ hall, locations, companyId, onSave }: EditorProps) {
+export const useHallEditor = ({ hall, locations, companyId, onSave }: EditorProps) => {
   const {
     control,
     register,

@@ -17,7 +17,7 @@ const Account = lazy(() => import('../account/bookings').then((module) => ({ def
 
 const container = 'mx-auto max-w-[1580px] px-4 sm:px-8'
 
-export function App() {
+export const App = () => {
   const { session, isLoading, error, logout } = useSession()
   const location = useLocation()
   const page = location.pathname.startsWith('/book/')

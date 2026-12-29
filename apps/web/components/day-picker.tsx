@@ -7,7 +7,7 @@ import { today } from '../libs/format'
 
 type Props = { day: string; onChange: (day: string) => void; publicView?: boolean }
 
-export function DayPicker({ day, onChange, publicView = false }: Props) {
+export const DayPicker = ({ day, onChange, publicView = false }: Props) => {
   const change = (offset: number) => onChange(format(addDays(parseISO(day), offset), 'yyyy-MM-dd'))
   return (
     <div className="flex max-w-full flex-wrap items-center gap-1.5">
@@ -41,7 +41,7 @@ export function DayPicker({ day, onChange, publicView = false }: Props) {
   )
 }
 
-export function WeekStrip({ day, onChange, publicView = false }: Props) {
+export const WeekStrip = ({ day, onChange, publicView = false }: Props) => {
   const monday = startOfWeek(parseISO(day), { weekStartsOn: 1 })
   return (
     <div className="grid grid-cols-7 gap-1.5 sm:gap-2">

@@ -5,7 +5,7 @@ import { ScreenSkeleton } from '../../../components/skeletons'
 import { useSettings } from './hooks/useSettings'
 import type { SettingsProps } from './types'
 
-export function RentalSettings(props: SettingsProps) {
+export const RentalSettings = (props: SettingsProps) => {
   const { calendar } = props
   const {
     promos,

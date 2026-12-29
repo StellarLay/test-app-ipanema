@@ -6,14 +6,14 @@ import { demoKey, signIn } from '../api'
 
 const phones = { admin: '79000000001', client: '79000000002' }
 
-export function useDemoLogin() {
+export const useDemoLogin = () => {
   const { data } = useSWR<{ enabled: boolean }>(demoKey)
   const { refresh } = useSession()
   const navigate = useNavigate()
   const [loading, setLoading] = useState<keyof typeof phones>()
   const [error, setError] = useState('')
 
-  async function openDemo(role: keyof typeof phones) {
+  const openDemo = async (role: keyof typeof phones) => {
     setLoading(role)
     try {
       await signIn(phones[role], '0000')

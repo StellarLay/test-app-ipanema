@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 /** При повторной отправке одной заявки передаём тот же ключ идемпотентности. */
-export async function api<T>(path: string, method = 'GET', body?: unknown, key?: string): Promise<T> {
+export const api = async <T>(path: string, method = 'GET', body?: unknown, key?: string): Promise<T> => {
   const headers = new Headers()
   if (body) headers.set('Content-Type', 'application/json')
   if (key) headers.set('Idempotency-Key', key)

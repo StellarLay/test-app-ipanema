@@ -8,7 +8,7 @@ import { DayPicker, WeekStrip } from '../../../components/day-picker'
 import { dayLabel, visitsLabel } from '../../../libs/format'
 import { usePublicBooking } from './hooks/usePublicBooking'
 
-export function PublicBooking() {
+export const PublicBooking = () => {
   const {
     data,
     error,

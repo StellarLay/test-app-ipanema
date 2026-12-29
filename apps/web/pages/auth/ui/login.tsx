@@ -4,7 +4,7 @@ import { Controller } from 'react-hook-form'
 import { PhoneInput } from '../../../components/phone-input'
 import { useLogin } from '../hooks/useLogin'
 
-export function Login() {
+export const Login = () => {
   const { control, submit, errors, isSubmitting } = useLogin()
   return (
     <form className="grid gap-5" onSubmit={submit}>

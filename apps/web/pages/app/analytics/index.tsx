@@ -5,11 +5,11 @@ import { money, durationLabel } from '../../../libs/format'
 import { ScreenSkeleton } from '../../../components/skeletons'
 import { useAnalytics } from './hooks/useAnalytics'
 
-function occupancy(row: Pick<HallStats, 'capacityMinutes' | 'bookedMinutes'>) {
+const occupancy = (row: Pick<HallStats, 'capacityMinutes' | 'bookedMinutes'>) => {
   return row.capacityMinutes ? Math.round((row.bookedMinutes * 1000) / row.capacityMinutes) / 10 : 0
 }
 
-function Occupancy({ row }: { row: HallStats }) {
+const Occupancy = ({ row }: { row: HallStats }) => {
   return (
     <div className="flex items-center gap-3">
       <Progress value={Math.min(100, occupancy(row))} className="flex-1 md:max-w-24" />
@@ -18,11 +18,11 @@ function Occupancy({ row }: { row: HallStats }) {
   )
 }
 
-function hours(row: HallStats) {
+const hours = (row: HallStats) => {
   return (durationLabel(row.bookedMinutes) || '0 ч') + ' / ' + (durationLabel(row.capacityMinutes) || '0 ч')
 }
 
-export function Analytics({ calendar }: { calendar: Calendar }) {
+export const Analytics = ({ calendar }: { calendar: Calendar }) => {
   const { from, to, setFrom, setTo, location, setLocation, rows, totals, error } = useAnalytics(
     calendar.company.id,
   )

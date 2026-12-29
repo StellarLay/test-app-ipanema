@@ -9,7 +9,7 @@ import { PriceBreakdown } from './ui/price-breakdown'
 import { BookingOptions } from './ui/booking-options'
 import type { BookingFormProps } from './types'
 
-export function BookingDrawer(props: BookingFormProps) {
+export const BookingDrawer = (props: BookingFormProps) => {
   const { calendar: initial, booking, isAdmin, onClose } = props
   const form = useBookingForm(props)
   const { session, day, slot, calendar, calendarError, price, error } = form

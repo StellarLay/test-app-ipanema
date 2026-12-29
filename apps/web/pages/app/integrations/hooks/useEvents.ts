@@ -5,12 +5,12 @@ import { isPast } from '../../../../libs/format'
 import { eventsKey, sendStatus } from '../api'
 import type { EventRecord, EventsProps } from '../types'
 
-export function useEvents({ companyId, refresh }: EventsProps) {
+export const useEvents = ({ companyId, refresh }: EventsProps) => {
   const { data, error } = useSWR<EventRecord[]>(eventsKey(companyId), { refreshInterval: 3000 })
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState<string>()
 
-  async function send(booking: Booking, status: Incoming['status']) {
+  const send = async (booking: Booking, status: Incoming['status']) => {
     setSending(booking.id + status)
     try {
       await sendStatus(booking, status)

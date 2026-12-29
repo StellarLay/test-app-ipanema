@@ -3,10 +3,10 @@ import { IMaskInput } from 'react-imask'
 import { IconPhone } from '@tabler/icons-react'
 import type { ComponentProps } from 'react'
 
-function MaskedInput({
+const MaskedInput = ({
   ref,
   ...props
-}: ComponentProps<'input'> & { onAccept: (value: string) => void; value: string }) {
+}: ComponentProps<'input'> & { onAccept: (value: string) => void; value: string }) => {
   return (
     <IMaskInput
       {...props}
@@ -32,7 +32,7 @@ type Props = {
   autoComplete?: string
 }
 
-export function PhoneInput({ label, value, onChange, onBlur, inputRef, error, autoComplete }: Props) {
+export const PhoneInput = ({ label, value, onChange, onBlur, inputRef, error, autoComplete }: Props) => {
   return (
     <InputBase
       component={MaskedInput}

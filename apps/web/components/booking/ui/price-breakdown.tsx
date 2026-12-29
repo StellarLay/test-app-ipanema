@@ -1,7 +1,7 @@
 import { time, type Quote } from '@ipanema/contracts'
 import { durationLabel, money } from '../../../libs/format'
 
-export function PriceBreakdown({ price, duration }: { price: Quote; duration?: number }) {
+export const PriceBreakdown = ({ price, duration }: { price: Quote; duration?: number }) => {
   return (
     <div className="rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950">
       {price.parts.map((part) => (

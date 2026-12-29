@@ -12,7 +12,7 @@ const durations = Array.from({ length: 48 }, (_, index) => {
   return { value: String(minutes), label: durationLabel(minutes) }
 })
 
-export function usePublicBooking() {
+export const usePublicBooking = () => {
   const { slug = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const day = params.get('day') ?? today()

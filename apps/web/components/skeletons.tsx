@@ -1,6 +1,6 @@
 import { Skeleton } from '@mantine/core'
 
-function Rows({ count, height, className }: { count: number; height: number; className?: string }) {
+const Rows = ({ count, height, className }: { count: number; height: number; className?: string }) => {
   return (
     <div className={className}>
       {Array.from({ length: count }, (_, index) => (
@@ -10,7 +10,7 @@ function Rows({ count, height, className }: { count: number; height: number; cla
   )
 }
 
-export function ScreenSkeleton({ page }: { page: string }) {
+export const ScreenSkeleton = ({ page }: { page: string }) => {
   return (
     <div role="status" aria-label="Загрузка" className="motion-reduce:[&_*]:animate-none">
       {page === 'auth' ? (

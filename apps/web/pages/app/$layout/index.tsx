@@ -18,7 +18,7 @@ import { Events } from '../integrations'
 import { RentalSettings } from '../settings'
 import { Analytics } from '../analytics'
 
-export function Workspace() {
+export const Workspace = () => {
   const {
     data,
     error,

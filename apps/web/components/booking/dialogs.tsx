@@ -3,7 +3,7 @@ import { Details } from './details'
 import { BookingDrawer } from './index'
 import type { BookingDialogsProps } from './types'
 
-export function BookingDialogs({
+export const BookingDialogs = ({
   calendar,
   day,
   isAdmin = false,
@@ -11,7 +11,7 @@ export function BookingDialogs({
   onSaved,
   onCancelled,
   onConfirmed,
-}: BookingDialogsProps) {
+}: BookingDialogsProps) => {
   const [dialog, setDialog] = useAtom(bookingDialogAtom)
   const close = () => setDialog(null)
   if (!dialog) return null

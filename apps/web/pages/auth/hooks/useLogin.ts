@@ -4,7 +4,7 @@ import { login } from '@ipanema/contracts'
 import { useSession } from '../../../libs/session'
 import { signIn } from '../api'
 
-export function useLogin() {
+export const useLogin = () => {
   const { refresh } = useSession()
   const {
     control,

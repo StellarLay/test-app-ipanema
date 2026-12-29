@@ -3,10 +3,10 @@ import type { Session } from '@ipanema/contracts'
 import { ApiError, api } from './api'
 
 /** Общий ключ SWR позволяет обновить шапку и форму бронирования после входа без перезагрузки. */
-export function useSession() {
+export const useSession = () => {
   const { data, error, isLoading, mutate } = useSWR<Session | null, ApiError>('/session')
   const refresh = () => mutate()
-  async function logout() {
+  const logout = async () => {
     await api('/session', 'DELETE')
     location.assign('/')
   }

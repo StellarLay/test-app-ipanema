@@ -32,7 +32,11 @@ async function resolveDiscount(
   return promo
 }
 
-/** Блокируем настройки зала до записи, чтобы тариф и график не изменились после проверки. */
+/**
+ * Сериализуем запись в один зал до проверки EXCLUDE. Две одновременные вставки
+ * пересекающихся интервалов иначе могут взаимно заблокироваться на индексе GiST.
+ * Другие залы остаются доступными для записи.
+ */
 async function validateSlot(
   tx: Transaction,
   companyId: string,
@@ -44,7 +48,7 @@ async function validateSlot(
     .select({ settings: halls.settings })
     .from(halls)
     .where(and(eq(halls.companyId, companyId), eq(halls.id, slot.hallId)))
-    .for('share')
+    .for('no key update')
   const { settings } = requireRow(hall)
   const hours = settings.hours.find((item) => item.day === weekday(slot.date))
   if (!hours || slot.start < hours.start || slot.end > hours.end) {

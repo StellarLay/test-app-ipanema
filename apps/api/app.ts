@@ -4,6 +4,7 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import cookie from '@fastify/cookie'
 import { AppModule } from './app.module.js'
 import { ApiExceptionFilter } from './libs/http.js'
+import { registerReference } from './docs/reference.js'
 
 /** Тесты и HTTP-сервер используют одни контроллеры, guards, валидацию и обработку ошибок. */
 export async function createApp() {
@@ -15,6 +16,7 @@ export async function createApp() {
   await app.register(cookie)
   app.setGlobalPrefix('api')
   app.useGlobalFilters(new ApiExceptionFilter())
+  await registerReference(app)
   adapter.getInstance().addHook('onRequest', async (request, reply) => {
     if (request.headers['sec-fetch-site'] === 'cross-site' && request.method !== 'GET') {
       return reply.code(403).send({ message: 'Запрос с другого сайта' })

@@ -1,0 +1,9 @@
+@layer theme, base, mantine, components, utilities;
+@import "tailwindcss";
+@import "@mantine/core/styles.layer.css";
+
+body {
+  background: #f5f7f6;
+  color: #172f2c;
+}
+button:not(:disabled) { cursor: pointer; }
